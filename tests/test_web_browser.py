@@ -3432,3 +3432,175 @@ async def test_owned_context_repeated_target_closed_returns_browser_context_clos
     assert result.diagnostics["browser_relaunch_attempts"] == 1
     assert launch_calls == 2
     await provider.close()
+
+
+@pytest.mark.asyncio
+async def test_owned_context_recycles_driver_after_max_pages_without_failing_task(tmp_path):
+    launch_calls = 0
+    stop_calls = 0
+    closed_contexts = []
+    unroute_calls = []
+
+    class RecyclableContext(FakeContext):
+        def __init__(self, idx):
+            super().__init__(lambda: FakePage(html_text=_thread_html()))
+            self.idx = idx
+
+        async def unroute_all(self, behavior=None):
+            unroute_calls.append((self.idx, behavior))
+
+        async def close(self):
+            closed_contexts.append(self.idx)
+            await super().close()
+
+    class FakeChromium:
+        async def launch_persistent_context(self, **_kwargs):
+            nonlocal launch_calls
+            launch_calls += 1
+            return RecyclableContext(launch_calls)
+
+    class FakePlaywright:
+        chromium = FakeChromium()
+
+        async def stop(self):
+            nonlocal stop_calls
+            stop_calls += 1
+
+    class FakeManager:
+        async def start(self):
+            return FakePlaywright()
+
+    provider = PlaywrightWebFallbackProvider(
+        profile_dir=tmp_path / "dedicated-profile",
+        budget=FakeBudget(),
+        playwright_factory=FakeManager,
+        browser_recycle_max_pages=2,
+        browser_recycle_max_seconds=0,
+    )
+
+    first = await provider.collect(_thread_target())
+    second = await provider.collect(_thread_target())
+    assert first.status == "ok"
+    assert second.status == "ok"
+    assert launch_calls == 1
+    assert stop_calls == 0
+    assert "browser_recycles" not in first.diagnostics
+    assert "browser_recycles" not in second.diagnostics
+
+    third = await provider.collect(_thread_target())
+    assert third.status == "ok"
+    assert launch_calls == 2
+    assert stop_calls == 1
+    assert closed_contexts == [1]
+    assert unroute_calls == [(1, "ignoreErrors")]
+    assert third.diagnostics["browser_recycles"] == 1
+    assert _safe_diagnostics(third.diagnostics)["browser_recycles"] == 1
+    assert provider._pages_opened_since_launch == 1
+    await provider.close()
+    assert stop_calls == 2
+
+
+@pytest.mark.asyncio
+async def test_owned_context_recycles_driver_after_max_seconds_but_preserves_parent_snapshot_hits(tmp_path):
+    anchor_cid = CID
+    anchor_author = AUTHOR_ID
+    sibling_cid = str(int(CID) + 1)
+    sibling_author = str(int(AUTHOR_ID) + 1)
+    launch_calls = 0
+    stop_calls = 0
+
+    shared_response = _page_pc_parent_response(
+        ((anchor_cid, anchor_author, "北京"), (sibling_cid, sibling_author, "浙江"))
+    )
+    pages = [
+        FakePage(page_pc_response_text=shared_response, nested_response_text=_nested_response()),
+        FakePage(html_text=_thread_html()),
+    ]
+    contexts = []
+
+    class FakeChromium:
+        async def launch_persistent_context(self, **_kwargs):
+            nonlocal launch_calls
+            launch_calls += 1
+            ctx = FakeContext(lambda: pages.pop(0))
+            contexts.append(ctx)
+            return ctx
+
+    class FakePlaywright:
+        chromium = FakeChromium()
+
+        async def stop(self):
+            nonlocal stop_calls
+            stop_calls += 1
+
+    class FakeManager:
+        async def start(self):
+            return FakePlaywright()
+
+    provider = PlaywrightWebFallbackProvider(
+        profile_dir=tmp_path / "dedicated-profile",
+        budget=FakeBudget(),
+        playwright_factory=FakeManager,
+        reuse_parent_snapshots=True,
+        browser_recycle_max_pages=0,
+        browser_recycle_max_seconds=60.0,
+    )
+    provider.set_run_scope("recycle-age-run")
+
+    anchor = await provider.collect(_comment_target(requested_fields=("ip_location_text",)))
+    assert anchor.status == "ok"
+    assert launch_calls == 1
+
+    provider._context_launched_at = (provider._context_launched_at or 0.0) - 120.0
+    sibling = await provider.collect(
+        _comment_target(
+            target_id=sibling_cid,
+            cid=sibling_cid,
+            author_user_id=sibling_author,
+            requested_fields=("ip_location_text",),
+        )
+    )
+    assert sibling.status == "ok"
+    assert sibling.diagnostics["parent_snapshot_hits"] == 1
+    assert sibling.diagnostics["pages"] == 0
+    assert launch_calls == 1
+    assert stop_calls == 0
+
+    next_thread = await provider.collect(_thread_target())
+    assert next_thread.status == "ok"
+    assert launch_calls == 2
+    assert stop_calls == 1
+    assert next_thread.diagnostics["browser_recycles"] == 1
+    await provider.close()
+
+
+@pytest.mark.asyncio
+async def test_external_context_never_recycles_and_invalid_recycle_bounds_raise(tmp_path):
+    context = FakeContext(lambda: FakePage(html_text=_thread_html()))
+    provider = _provider(
+        context,
+        browser_recycle_max_pages=1,
+        browser_recycle_max_seconds=0.01,
+    )
+
+    first = await provider.collect(_thread_target())
+    await asyncio.sleep(0.02)
+    second = await provider.collect(_thread_target())
+    assert first.status == "ok"
+    assert second.status == "ok"
+    assert context.closed is False
+    assert "browser_recycles" not in second.diagnostics
+    await provider.close()
+
+    for kwargs in (
+        {"browser_recycle_max_pages": -1},
+        {"browser_recycle_max_pages": True},
+        {"browser_recycle_max_seconds": -0.5},
+        {"browser_recycle_max_seconds": False},
+    ):
+        with pytest.raises(ValueError, match="browser_recycle_max_"):
+            PlaywrightWebFallbackProvider(
+                profile_dir=tmp_path / "dedicated-profile",
+                budget=FakeBudget(),
+                **kwargs,
+            )

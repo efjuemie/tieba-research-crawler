@@ -101,6 +101,8 @@ def test_web_fallback_cache_blocking_and_priority_defaults_and_bounds():
     assert default_cfg.parent_snapshot_max_targets == 8
     assert default_cfg.block_nonessential_resources is False
     assert default_cfg.prioritize_comments is False
+    assert default_cfg.browser_recycle_max_pages == 1000
+    assert default_cfg.browser_recycle_max_seconds == 7200.0
 
     custom = WebFallbackConfig(
         rps=0.4,
@@ -108,17 +110,25 @@ def test_web_fallback_cache_blocking_and_priority_defaults_and_bounds():
         parent_snapshot_max_targets=200,
         block_nonessential_resources=True,
         prioritize_comments=True,
+        browser_recycle_max_pages=0,
+        browser_recycle_max_seconds=3600.0,
     )
     assert custom.rps == 0.4
     assert custom.parent_snapshot_ttl_seconds == 300.0
     assert custom.parent_snapshot_max_targets == 200
     assert custom.block_nonessential_resources is True
     assert custom.prioritize_comments is True
+    assert custom.browser_recycle_max_pages == 0
+    assert custom.browser_recycle_max_seconds == 3600.0
 
     for invalid in (
         {"parent_snapshot_ttl_seconds": 0},
         {"parent_snapshot_max_targets": 0},
         {"parent_snapshot_max_targets": 501},
+        {"browser_recycle_max_pages": -1},
+        {"browser_recycle_max_pages": 100001},
+        {"browser_recycle_max_seconds": -1.0},
+        {"browser_recycle_max_seconds": 86401.0},
     ):
         with pytest.raises(ValidationError):
             WebFallbackConfig(**invalid)

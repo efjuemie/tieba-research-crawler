@@ -223,6 +223,8 @@ class WebFallbackConfig(BaseModel):
     parent_snapshot_max_targets: int = Field(default=8, ge=1, le=500)
     block_nonessential_resources: bool = False
     prioritize_comments: bool = False
+    browser_recycle_max_pages: int = Field(default=1000, ge=0, le=100000)
+    browser_recycle_max_seconds: float = Field(default=7200.0, ge=0.0, le=86400.0)
 
     @field_validator("ip_location_min_date", mode="before")
     @classmethod

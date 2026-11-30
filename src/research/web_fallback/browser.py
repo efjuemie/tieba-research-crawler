@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import gc
 import logging
 import time
 import uuid
@@ -38,6 +39,8 @@ from .network import (
 _CALLBACK_CLEANUP_TIMEOUT_SECONDS = 0.05
 _PARENT_SNAPSHOT_TTL_SECONDS = 30.0
 _PARENT_SNAPSHOT_MAX_TARGETS = 8
+_DEFAULT_BROWSER_RECYCLE_MAX_PAGES = 1000
+_DEFAULT_BROWSER_RECYCLE_MAX_SECONDS = 7200.0
 _BLOCKED_RESOURCE_TYPES = frozenset({"image", "media", "font"})
 _BLOCKED_ANALYTICS_HOSTS = frozenset(
     {
@@ -271,6 +274,8 @@ class PlaywrightWebFallbackProvider:
         parent_snapshot_ttl_seconds: float = _PARENT_SNAPSHOT_TTL_SECONDS,
         parent_snapshot_max_targets: int = _PARENT_SNAPSHOT_MAX_TARGETS,
         block_nonessential_resources: bool = False,
+        browser_recycle_max_pages: int = _DEFAULT_BROWSER_RECYCLE_MAX_PAGES,
+        browser_recycle_max_seconds: float = _DEFAULT_BROWSER_RECYCLE_MAX_SECONDS,
     ) -> None:
         if budget is None or not hasattr(budget, "__aenter__"):
             raise BrowserProviderConfigurationError("an async request budget is required")
@@ -302,6 +307,18 @@ class PlaywrightWebFallbackProvider:
             raise ValueError("parent_snapshot_max_targets must be a positive integer")
         if not isinstance(block_nonessential_resources, bool):
             raise ValueError("block_nonessential_resources must be a boolean")
+        if (
+            isinstance(browser_recycle_max_pages, bool)
+            or not isinstance(browser_recycle_max_pages, int)
+            or browser_recycle_max_pages < 0
+        ):
+            raise ValueError("browser_recycle_max_pages must be a non-negative integer")
+        if (
+            isinstance(browser_recycle_max_seconds, bool)
+            or not isinstance(browser_recycle_max_seconds, (int, float))
+            or browser_recycle_max_seconds < 0
+        ):
+            raise ValueError("browser_recycle_max_seconds must be non-negative")
         if keep_login_page and headless:
             raise BrowserProviderConfigurationError("keep_login_page requires headless=False")
         if profile_dir is not None:
@@ -324,6 +341,10 @@ class PlaywrightWebFallbackProvider:
         self._parent_snapshot_ttl_seconds = float(parent_snapshot_ttl_seconds)
         self._parent_snapshot_max_targets = parent_snapshot_max_targets
         self._block_nonessential_resources = block_nonessential_resources
+        self._browser_recycle_max_pages = browser_recycle_max_pages
+        self._browser_recycle_max_seconds = float(browser_recycle_max_seconds)
+        self._pages_opened_since_launch = 0
+        self._context_launched_at: float | None = None
         self._on_blocked = on_blocked
         self._target_semaphore = asyncio.Semaphore(1)
         self._closed = False
@@ -463,12 +484,31 @@ class PlaywrightWebFallbackProvider:
                         self._cached_post_page = None
                         cached_page = None
                         reuse_page = False
+                if not reuse_page and self._should_recycle_owned_context():
+                    age_seconds = (
+                        0.0
+                        if self._context_launched_at is None
+                        else max(0.0, time.monotonic() - self._context_launched_at)
+                    )
+                    logger.info(
+                        "Recycling owned Playwright browser and driver to bound memory "
+                        "(pages_opened=%d, age_seconds=%.1f)",
+                        self._pages_opened_since_launch,
+                        age_seconds,
+                    )
+                    state["browser_recycles"] = state.get("browser_recycles", 0) + 1
+                    await self._reset_dead_context()
+                    cached_page = None
+                    state["operation_phase"] = "browser_context_start"
+                    context = await self._ensure_context()
                 if cached_page is not None and not reuse_page:
                     self._cached_post_page = None
                     state["operation_phase"] = "cached_page_close"
                     await _await_cleanup(asyncio.create_task(cached_page.page.close()))
                 state["operation_phase"] = "page_create"
                 page = cached_page.page if reuse_page and cached_page is not None else await context.new_page()
+                if not reuse_page:
+                    self._pages_opened_since_launch += 1
                 return page, cached_page, reuse_page, None
             except _TRANSPORT_ERRORS as error:
                 _record_transport_error(
@@ -1622,11 +1662,29 @@ class PlaywrightWebFallbackProvider:
             await result
         self._route_installed = True
 
+    def _should_recycle_owned_context(self) -> bool:
+        if not self._owned_context or self._context is None or self.has_manual_login_page:
+            return False
+        if (
+            self._browser_recycle_max_pages > 0
+            and self._pages_opened_since_launch >= self._browser_recycle_max_pages
+        ):
+            return True
+        if (
+            self._browser_recycle_max_seconds > 0
+            and self._context_launched_at is not None
+            and (time.monotonic() - self._context_launched_at) >= self._browser_recycle_max_seconds
+        ):
+            return True
+        return False
+
     async def _reset_dead_context(self) -> None:
         self._cached_parent_snapshot = None
         self._cached_post_page = None
         self._manual_login_page = None
         self._route_installed = False
+        self._pages_opened_since_launch = 0
+        self._context_launched_at = None
         if not (self._owned_context or self._playwright is not None or self._manager is not None):
             return
         owned_context = self._context if self._owned_context else None
@@ -1637,6 +1695,7 @@ class PlaywrightWebFallbackProvider:
         self._manager = None
         self._owned_context = False
         if owned_context is not None:
+            await _unroute_context(owned_context)
             try:
                 await asyncio.wait_for(owned_context.close(), timeout=5.0)
             except Exception:
@@ -1651,6 +1710,7 @@ class PlaywrightWebFallbackProvider:
                 await asyncio.wait_for(manager.stop(), timeout=5.0)
             except Exception:
                 pass
+        gc.collect()
 
     async def _ensure_context(self):
         if self._context is not None:
@@ -1685,6 +1745,8 @@ class PlaywrightWebFallbackProvider:
                 headless=self._headless,
             )
             self._owned_context = True
+            self._pages_opened_since_launch = 0
+            self._context_launched_at = time.monotonic()
             if self._block_nonessential_resources:
                 await self._install_resource_route(self._context)
             return self._context
@@ -1736,6 +1798,8 @@ class PlaywrightWebFallbackProvider:
     async def _close_resources(self) -> None:
         self._cached_parent_snapshot = None
         self._route_installed = False
+        self._pages_opened_since_launch = 0
+        self._context_launched_at = None
         active_task = self._active_collect_task
         if active_task is not None and active_task is not asyncio.current_task():
             active_task.cancel()
@@ -1757,6 +1821,7 @@ class PlaywrightWebFallbackProvider:
         self._playwright = None
         self._manager = None
         if owned_context is not None:
+            await _unroute_context(owned_context)
             try:
                 await owned_context.close()
             except Exception as error:
@@ -2383,6 +2448,22 @@ async def _page_readiness_diagnostics(
     except Exception:
         return diagnostics
     return diagnostics
+
+
+async def _unroute_context(context: Any) -> None:
+    """Best-effort route handler teardown before closing a Playwright context."""
+    unroute_all = getattr(context, "unroute_all", None)
+    if not callable(unroute_all):
+        return
+    try:
+        try:
+            result = unroute_all(behavior="ignoreErrors")
+        except TypeError:
+            result = unroute_all()
+        if asyncio.iscoroutine(result):
+            await asyncio.wait_for(result, timeout=2.0)
+    except Exception:
+        pass
 
 
 def _is_browser_closed_error(error: BaseException) -> bool:

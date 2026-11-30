@@ -1540,6 +1540,8 @@ def _make_browser_provider(*, budget: Any, profile_dir: str | Path, settings: An
         parent_snapshot_ttl_seconds=float(getattr(settings, "parent_snapshot_ttl_seconds", 30.0)),
         parent_snapshot_max_targets=int(getattr(settings, "parent_snapshot_max_targets", 8)),
         block_nonessential_resources=bool(getattr(settings, "block_nonessential_resources", False)),
+        browser_recycle_max_pages=int(getattr(settings, "browser_recycle_max_pages", 1000)),
+        browser_recycle_max_seconds=float(getattr(settings, "browser_recycle_max_seconds", 7200.0)),
     )
 
 
@@ -1698,6 +1700,7 @@ def _add_diagnostics(counter: Counter[str], values: Any) -> None:
         "parent_snapshot_hits",
         "parent_snapshot_misses",
         "browser_relaunch_attempts",
+        "browser_recycles",
     ):
         value = values.get(name)
         if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
@@ -1725,6 +1728,7 @@ def _safe_diagnostics(values: Any) -> dict[str, Any]:
         "post_owner_scrolls",
         "growth_hover_attempts",
         "browser_relaunch_attempts",
+        "browser_recycles",
     ):
         value = values.get(name)
         if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
