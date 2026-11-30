@@ -104,10 +104,12 @@ def test_postgresql_web_enrichment_lease_indexes_migration_is_idempotent():
         exec_driver_sql=pg_statements.append,
     )
     _ensure_web_enrichment_lease_indexes(pg_connection)
-    assert len(pg_statements) == 2
+    assert len(pg_statements) == 4
     assert all("CREATE INDEX IF NOT EXISTS" in stmt for stmt in pg_statements)
     assert any("ix_rwt_active_lease_newest" in stmt for stmt in pg_statements)
     assert any("ix_rwt_active_lease_tid_desc" in stmt for stmt in pg_statements)
+    assert any("ix_rfo_target_type_id_observed" in stmt for stmt in pg_statements)
+    assert any("ix_research_thread_create_time" in stmt for stmt in pg_statements)
 
     sqlite_statements = []
     sqlite_connection = SimpleNamespace(

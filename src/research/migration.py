@@ -35,7 +35,7 @@ async def create_research_tables(engine: AsyncEngine) -> None:
 
 
 def _ensure_web_enrichment_lease_indexes(connection) -> None:
-    """Ensure PostgreSQL partial indexes exist for tiered web task leasing."""
+    """Ensure PostgreSQL performance indexes exist for leasing and observation lookups."""
     if connection.dialect.name != "postgresql":
         return
     connection.exec_driver_sql(
@@ -69,6 +69,18 @@ def _ensure_web_enrichment_lease_indexes(connection) -> None:
             task_key ASC
         )
         WHERE status IN ('pending_web', 'failed_retryable', 'running')
+        """
+    )
+    connection.exec_driver_sql(
+        """
+        CREATE INDEX IF NOT EXISTS ix_rfo_target_type_id_observed
+        ON research_field_observation (target_type, target_id, observed_at DESC)
+        """
+    )
+    connection.exec_driver_sql(
+        """
+        CREATE INDEX IF NOT EXISTS ix_research_thread_create_time
+        ON research_thread (create_time, tid)
         """
     )
 
