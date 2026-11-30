@@ -1470,12 +1470,33 @@ class DataStore:
         """Adopt old pending full scans as generation-zero authoritative scopes."""
         if not responsible_fids:
             return
+        thread_key_pending = literal("thread_replies:") + cast(PendingThreadScan.tid, String)
+        comment_key_pending = (
+            literal("post_comments:")
+            + cast(PendingCommentScan.tid, String)
+            + literal(":")
+            + cast(PendingCommentScan.pid, String)
+        )
+        thread_key_checkpoint = literal("thread_replies:") + cast(ResearchCheckpoint.tid, String)
+        comment_key_checkpoint = (
+            literal("post_comments:")
+            + cast(ResearchCheckpoint.tid, String)
+            + literal(":")
+            + cast(ResearchCheckpoint.parent_pid, String)
+        )
+
         last_tid = 0
         while True:
             async with self.async_sessionmaker() as session, session.begin():
                 thread_rows = await session.execute(
                     select(PendingThreadScan)
-                    .where(PendingThreadScan.fid.in_(responsible_fids), PendingThreadScan.tid > last_tid)
+                    .where(
+                        PendingThreadScan.fid.in_(responsible_fids),
+                        PendingThreadScan.tid > last_tid,
+                        ~exists(
+                            select(1).where(ResearchTaskScope.logical_task_key == thread_key_pending)
+                        ),
+                    )
                     .order_by(PendingThreadScan.tid)
                     .limit(500)
                 )
@@ -1521,17 +1542,41 @@ class DataStore:
             last_key = ""
             while True:
                 async with self.async_sessionmaker() as session, session.begin():
+                    checkpoint_filters = [
+                        ResearchCheckpoint.run_id == run_id,
+                        ResearchCheckpoint.scope_type == scope_type,
+                        ResearchCheckpoint.fid.in_(responsible_fids),
+                        ResearchCheckpoint.tid.is_not(None),
+                        ResearchCheckpoint.task_key.not_like("%:g%"),
+                        ResearchCheckpoint.task_key > last_key,
+                    ]
+                    if scope_type == "thread_replies":
+                        checkpoint_filters.append(
+                            ~exists(
+                                select(1).where(
+                                    ResearchTaskScope.run_id == run_id,
+                                    ResearchTaskScope.logical_task_key == thread_key_checkpoint,
+                                )
+                            )
+                        )
+                    else:
+                        checkpoint_filters.extend(
+                            (
+                                ResearchCheckpoint.parent_pid.is_not(None),
+                                ~exists(
+                                    select(1).where(
+                                        ResearchTaskScope.run_id == run_id,
+                                        ResearchTaskScope.logical_task_key == comment_key_checkpoint,
+                                    )
+                                ),
+                            )
+                        )
                     latest_pages = (
                         select(
                             ResearchCheckpoint.task_key.label("task_key"),
                             func.max(ResearchCheckpoint.page_number).label("page_number"),
                         )
-                        .where(
-                            ResearchCheckpoint.run_id == run_id,
-                            ResearchCheckpoint.scope_type == scope_type,
-                            ResearchCheckpoint.fid.in_(responsible_fids),
-                            ResearchCheckpoint.task_key.not_like("%:g%"),
-                        )
+                        .where(*checkpoint_filters)
                         .group_by(ResearchCheckpoint.task_key)
                         .subquery()
                     )
@@ -1629,6 +1674,9 @@ class DataStore:
                         or_(
                             PendingCommentScan.tid > last_pair[0],
                             and_(PendingCommentScan.tid == last_pair[0], PendingCommentScan.pid > last_pair[1]),
+                        ),
+                        ~exists(
+                            select(1).where(ResearchTaskScope.logical_task_key == comment_key_pending)
                         ),
                     )
                     .order_by(PendingCommentScan.tid, PendingCommentScan.pid)

@@ -1306,6 +1306,143 @@ async def test_adopt_legacy_research_scopes_skips_other_run_managed_rows_and_ado
 
 
 @pytest.mark.asyncio
+async def test_adopt_legacy_research_scopes_skips_already_adopted_checkpoints_and_adopts_missing_ones(monkeypatch):
+    engine, sessions = _make_local_sqlite_sessions(
+        PendingThreadScan.__table__,
+        PendingCommentScan.__table__,
+        ResearchTaskScope.__table__,
+        ResearchCheckpoint.__table__,
+    )
+    try:
+        with Session(engine) as seed:
+            seed.add_all(
+                [
+                    ResearchTaskScope(
+                        run_id="run-1",
+                        logical_task_key="thread_replies:201",
+                        generation=0,
+                        task_type="full_scan_posts",
+                        scope_type="thread_replies",
+                        fid=10,
+                        fname="bar",
+                        tid=201,
+                        status="completed",
+                    ),
+                    ResearchTaskScope(
+                        run_id="run-1",
+                        logical_task_key="post_comments:201:301",
+                        generation=0,
+                        task_type="full_scan_comments",
+                        scope_type="post_comments",
+                        fid=10,
+                        fname="bar",
+                        tid=201,
+                        parent_pid=301,
+                        parent_logical_task_key="thread_replies:201",
+                        parent_generation=0,
+                        status="completed",
+                    ),
+                    ResearchCheckpoint(
+                        run_id="run-1",
+                        task_key="thread_replies:201",
+                        page_number=1,
+                        task_type="full_scan_posts",
+                        scope_type="thread_replies",
+                        fid=10,
+                        fname="bar",
+                        tid=201,
+                        status="completed",
+                        has_more=False,
+                    ),
+                    ResearchCheckpoint(
+                        run_id="run-1",
+                        task_key="post_comments:201:301",
+                        page_number=1,
+                        task_type="full_scan_comments",
+                        scope_type="post_comments",
+                        fid=10,
+                        fname="bar",
+                        tid=201,
+                        parent_pid=301,
+                        status="completed",
+                        has_more=False,
+                    ),
+                    ResearchCheckpoint(
+                        run_id="run-1",
+                        task_key="thread_replies:202",
+                        page_number=1,
+                        task_type="full_scan_posts",
+                        scope_type="thread_replies",
+                        fid=10,
+                        fname="bar",
+                        tid=202,
+                        status="completed",
+                        has_more=True,
+                    ),
+                    ResearchCheckpoint(
+                        run_id="run-1",
+                        task_key="thread_replies:202",
+                        page_number=2,
+                        task_type="full_scan_posts",
+                        scope_type="thread_replies",
+                        fid=10,
+                        fname="bar",
+                        tid=202,
+                        status="completed",
+                        has_more=False,
+                    ),
+                    ResearchCheckpoint(
+                        run_id="run-1",
+                        task_key="post_comments:203:303",
+                        page_number=1,
+                        task_type="full_scan_comments",
+                        scope_type="post_comments",
+                        fid=10,
+                        fname="bar",
+                        tid=203,
+                        parent_pid=303,
+                        status="incomplete",
+                        has_more=True,
+                    ),
+                ]
+            )
+            seed.commit()
+
+        datastore = DataStore.__new__(DataStore)
+        datastore.async_sessionmaker = cast("Any", sessions)
+        await datastore.adopt_legacy_research_scopes("run-1", {10})
+
+        with Session(engine) as check:
+            adopted = {
+                (row.logical_task_key, row.status, row.parent_generation)
+                for row in check.scalars(
+                    select(ResearchTaskScope).where(ResearchTaskScope.run_id == "run-1")
+                ).all()
+            }
+        assert adopted == {
+            ("thread_replies:201", "completed", None),
+            ("post_comments:201:301", "completed", 0),
+            ("thread_replies:202", "completed", None),
+            ("thread_replies:203", "completed", None),
+            ("post_comments:203:303", "incomplete", 0),
+        }
+
+        ensure_calls = 0
+        original_ensure = datastore._ensure_research_task_scope_in_session
+
+        async def counting_ensure(*args, **kwargs):
+            nonlocal ensure_calls
+            ensure_calls += 1
+            return await original_ensure(*args, **kwargs)
+
+        monkeypatch.setattr(datastore, "_ensure_research_task_scope_in_session", counting_ensure)
+        await datastore.adopt_legacy_research_scopes("run-1", {10})
+        assert ensure_calls == 0
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.asyncio
 async def test_get_research_comment_parent_dense_page_hint_uses_research_or_canonical_posts():
     engine, sessions = _make_local_sqlite_sessions(
         BasePost.__table__,
