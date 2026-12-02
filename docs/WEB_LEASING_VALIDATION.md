@@ -68,7 +68,7 @@ rollup 核验：12/12 组 run 计数一致；1,080/1,080 样本 task/attempt 精
 
 固定门槛没有通过：慢组合完整队列 limit=1 时，priority-keys 的 p50/p95 相对 tiered 慢 17.3%/29.7%，preaggregated-old-tids 慢 21.1%/32.1%；limit=8 分别慢 19.5%/11.2% 和 19.8%/12.1%。两种候选均未达到 p50 至少降低 50%、p95 至少降低 30%，且各自 p95 均远高于 1 秒；原 tiered p95 也高于 1 秒。部分聚焦 key slice 的结果更快，但不能外推到完整队列，也不能替代慢组合主门槛。因此生产租赁代码维持基线，未启用本轮候选。
 
-12 组逐项数据见 [matrix rollup](superpowers/evidence/web-leasing-matrix-rollup-20261203.json)、[matrix manifest](superpowers/evidence/web-leasing-matrix-manifest-20261203.json) 和各组原始样本 JSON。所有基准调用把内部事务提交到外部事务的 savepoint，然后外层 rollback；完整事务耗尽查询和写入成本包含在总时间内，但 durable commit 成本未测（`commit_cost_ms` 为 null）。PG 正确性套件另有真实独立 worker commit 与过期 lease 恢复测试，那是行为证据，不是提交延迟基准。矩阵不是 cold-cache 测量；数据库 CPU/I/O、API 入队延迟及生产端到端采集吞吐也未测。
+12 组逐项数据见 [matrix rollup](superpowers/evidence/web-leasing-matrix-rollup-20261203.json)、[matrix manifest](superpowers/evidence/web-leasing-matrix-manifest-20261203.json)、[1,080行交错原始样本CSV](superpowers/evidence/web-leasing-matrix-samples-20261203.csv) 和各组原始样本 JSON。CSV 只含计时、计数和键哈希，不含 URL、SQL 或业务正文。所有基准调用把内部事务提交到外部事务的 savepoint，然后外层 rollback；完整事务耗尽查询和写入成本包含在总时间内，但 durable commit 成本未测（`commit_cost_ms` 为 null）。PG 正确性套件另有真实独立 worker commit 与过期 lease 恢复测试，那是行为证据，不是提交延迟基准。矩阵不是 cold-cache 测量；数据库 CPU/I/O、API 入队延迟及生产端到端采集吞吐也未测。
 
 v2 默认排序索引在隔离 clone 上 `CONCURRENTLY` 建成并查到 valid/ready，索引大小 119,054,336 bytes。其前后 tiered 30 样本按时间顺序运行，不是同状态交错对照，报告不把它解释为可归因的收益；该索引未加入迁移。审计 clone 来自完整快照且实际事务 `transaction_read_only=on`；逐表数据保留核对已完成，范围与 SHA-256 见下节 manifest 证据。
 
