@@ -238,7 +238,7 @@ async def test_priority_key_candidate_keeps_unknown_year_and_ip_only(research_db
 - [x] 对性能候选未 dispatch；窄key路径未通过固定门槛，正式函数保持基线实现。实验 ORM 回读按锁定key顺序恢复；锁后候选丢失则抛错回滚。
 - [x] 运行本地回归和真实 PG 测试；最终结果见验证报告。PG 测试实际调用隔离实验函数，SQLite 不用于证明 PG 分支正确性。
 - [x] 因候选性能门槛失败，不提交生产 dispatch；正式模块恢复基线，候选仅留在隔离实验模块和测试中。
-- [ ] 将报告/evidence加入审计交付分支；commit之后再勾选。
+- [x] 将报告/evidence加入审计交付分支；见提交 `4bbd101`。
 
 ## 7. 任务 3：真实 PG 锁、快照与故障验证
 
@@ -254,7 +254,7 @@ async def test_priority_key_candidate_keeps_unknown_year_and_ip_only(research_db
 - [x] 故障点：锁后回读前抛异常、ORM回读后attempt写入前抛异常、flush后commit前取消/断连，分别回滚并验证task与attempt原样；提交成功后模拟worker中断，待lease到期按预算恢复；超过上限按原failed_final收尾。已测取消；未注入物理断连。
 - [x] 提交结果未知时，不自动再租同目标来“确认”；查询唯一 `(task_key,lease_generation)` 和当前token确定实际提交状态。构造旧token回写、scope更新/取消后迟到响应测试，验证observation和canonical字段未被污染。
 - [x] 测试命令：在 `TIEBA_LEASE_TEST_DATABASE_URL` 指向 `127.0.0.1:55432/tieba_data_lease_test` 后实际运行 `pytest tests/test_web_leasing_postgres.py tests/test_web_task_query_parameters.py -q -rs`；结果 `15 passed`，其中 PG 测试13项均运行、无 PG skip。PG 18.7；warning 与命令见报告。
-- [ ] PG测试文件已通过，但尚未创建审计交付commit；提交后更新此项。原 `8cdc17e` 是仅测试契约提交。
+- [x] PG测试文件已随审计交付提交 `4bbd101`；原 `8cdc17e` 是仅测试契约提交。
 
 ## 8. 任务 4：基准择优、索引迁移与最小可观测性
 
@@ -269,7 +269,7 @@ async def test_priority_key_candidate_keeps_unknown_year_and_ip_only(research_db
 - [x] v2索引只在隔离 clone 用独立 autocommit `CREATE INDEX CONCURRENTLY` 测试，`lock_timeout=5s`、`statement_timeout=30min`，并确认 valid/ready；未加入生产 migration。
 - [x] 未添加生产在线建索引helper或小型新库迁移路径；本轮无生产索引DDL。
 - [x] 没有入选生产索引或helper，故未改 migration.py 或索引断言；也未加生产计时日志。
-- [ ] 将已测实验、CLI与manifest工具、验证报告和原始evidence纳入审计分支；文件已准备，commit及最终状态核验待完成。
+- [x] 将已测实验、CLI与manifest工具、验证报告和原始evidence纳入审计分支 `codex/web-task-leasing-evaluation`，提交 `4bbd101`；远端核验稍后记录。
 
 ## 9. 任务 5：无损切换、回滚与文档交付
 
@@ -283,7 +283,7 @@ async def test_priority_key_candidate_keeps_unknown_year_and_ip_only(research_db
 - [ ] 先观察15分钟，再连续60分钟；记录第10节指标及新增任务哨兵。生产哨兵只跟踪自然发生的真实入队及到期任务，不人工插任务或改时间；人工造数、强制过期和故障注入只在隔离副本。若任何数据合同失败立即正常停新进程、回退租赁代码/旧程序，再用同run原参数恢复。保留新增attempt和字段证据，不能把任务表恢复到旧备份。
 - [ ] 回退时已有新lease和token与旧实现兼容：等待正常完成或原lease到期，遵守attempt上限；不能清空全部lease强行重跑。新增索引可先留着；若有明确资源风险，经授权独立 `DROP INDEX CONCURRENTLY` 删除本次新索引，其他索引不动。
 - [x] 已将完整快照恢复到隔离、默认只读的 audit clone；21张 public 基础表共15,243,739行的 rowcount 和全列 row JSON SHA-256 与 lease-test clone 相同。该范围不代表PITR灾难恢复演练。
-- [ ] README 与验证报告已写明性能未通过、生产未切换、数据完整性未被租赁实验证明；最终commit后更新此项。仍未知的06:58变化和未补字段不作过度归因。
+- [x] README 与验证报告已提交，写明性能未通过、生产未切换、数据完整性未被租赁实验证明；仍未知的06:58变化和未补字段不作过度归因。
 
 ## 10. 可判定的验收门槛
 
