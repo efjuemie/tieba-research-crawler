@@ -2347,7 +2347,9 @@ async def test_prune_stale_web_tasks_and_priority_ordering_comments_and_era(rese
 
 
 @pytest.mark.asyncio
-async def test_tiered_lease_limit_one_matches_full_batch_priority_order(research_db):
+@pytest.mark.parametrize("newest_first", [True, False])
+@pytest.mark.parametrize("limit", [1, 6])
+async def test_tiered_lease_limit_one_matches_full_batch_priority_order(research_db, newest_first, limit):
     engine, maker = research_db
     BaseThread.__table__.create(engine, checkfirst=True)
     t_obs = datetime(2026, 1, 1, 0, 0, tzinfo=UTC)
@@ -2383,6 +2385,17 @@ async def test_tiered_lease_limit_one_matches_full_batch_priority_order(research
                     last_time=in_2022,
                     reply_num=1,
                 ),
+                BaseThread(
+                    tid=1002,
+                    fid=7654321,
+                    title="in-2022-1002",
+                    text="new",
+                    author_id=901,
+                    author_level=1,
+                    create_time=in_2022,
+                    last_time=in_2022,
+                    reply_num=1,
+                ),
                 ResearchThread(
                     tid=999,
                     fid=7654321,
@@ -2407,6 +2420,18 @@ async def test_tiered_lease_limit_one_matches_full_batch_priority_order(research
                     scraped_at=t_obs,
                     author_user_id=902,
                     author_portrait="p2999",
+                    source_api="aiotieba.get_posts",
+                    observed_at=t_obs,
+                    source_payload_json={},
+                    missing_reasons_json={},
+                ),
+                ResearchPost(
+                    pid=2103,
+                    tid=1002,
+                    fid=7654321,
+                    text="modern post with a higher tid",
+                    author_user_id=904,
+                    author_portrait="p2103",
                     source_api="aiotieba.get_posts",
                     observed_at=t_obs,
                     source_payload_json={},
@@ -2469,33 +2494,78 @@ async def test_tiered_lease_limit_one_matches_full_batch_priority_order(research
     await enqueue_web_enrichment_tasks(
         maker,
         "run-web-001",
+        ["global_growth_level", "global_growth_icon_url"],
+        target_type="post",
+        target_ids=[2103],
+        only_missing_fields=True,
+        pair_growth_fields=True,
+    )
+    await enqueue_web_enrichment_tasks(
+        maker,
+        "run-web-001",
         ["ip_location_text"],
         target_type="comment",
         target_ids=[3101, 3999],
         only_missing_fields=True,
     )
 
+    expected = (
+        [
+            (1001, "comment", 3101),
+            (1002, "post", 2103),
+            (1001, "post", 2102),
+            (1001, "thread", 1001),
+            (1001, "post", 2101),
+            (999, "comment", 3999),
+        ]
+        if newest_first
+        else [
+            (1001, "comment", 3101),
+            (1001, "post", 2102),
+            (1002, "post", 2103),
+            (1001, "post", 2101),
+            (1001, "thread", 1001),
+            (999, "comment", 3999),
+        ]
+    )
     leased_sequence = []
-    for _ in range(5):
+    lease_calls = len(expected) if limit == 1 else 1
+    for _ in range(lease_calls):
         batch = await lease_web_enrichment_tasks(
             maker,
             "run-web-001",
             "seq-worker",
-            limit=1,
+            limit=limit,
             priority_min_thread_create_time=era_cutoff,
             prioritize_comments=True,
-            newest_first=True,
+            newest_first=newest_first,
         )
-        assert len(batch) == 1
-        leased_sequence.append((batch[0].tid, batch[0].target_type, batch[0].target_id))
+        leased_sequence.extend((lease.tid, lease.target_type, lease.target_id) for lease in batch)
 
-    assert leased_sequence == [
-        (1001, "comment", 3101),
-        (1001, "post", 2102),
-        (1001, "thread", 1001),
-        (1001, "post", 2101),
-        (999, "comment", 3999),
-    ]
+    assert leased_sequence == expected
+
+
+@pytest.mark.asyncio
+async def test_priority_key_candidate_keeps_unknown_year_and_ip_only(research_db):
+    engine, maker = research_db
+    BaseThread.__table__.create(engine, checkfirst=True)
+    summary = await enqueue_web_enrichment_tasks(
+        maker,
+        "run-web-001",
+        ["ip_location_text"],
+        target_type="thread",
+        target_ids=[1001],
+        only_missing_fields=True,
+    )
+    with Session(engine) as session:
+        statement = web_tasks_mod._priority_lease_key_statement(
+            eligible=ResearchWebEnrichmentTask.task_key.in_(summary.task_keys),
+            cutoff=datetime(2021, 1, 1, tzinfo=SHANGHAI_TZ),
+            limit=1,
+        )
+        assert session.scalars(statement).all() == list(summary.task_keys)
+        task = session.get(ResearchWebEnrichmentTask, summary.task_keys[0])
+        assert task is not None and task.status == "pending_web" and task.attempts == 0
 
 
 @pytest.mark.asyncio
