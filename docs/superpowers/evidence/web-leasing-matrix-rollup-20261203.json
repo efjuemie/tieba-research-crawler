@@ -1,0 +1,700 @@
+{
+  "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "now": "2026-12-02T16:11:59.740719+00:00",
+  "priority_min_thread_year": 2021,
+  "prioritize_comments": true,
+  "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "index_state": "original 13 plus default_v2 valid+ready",
+  "group_count": 12,
+  "total_sample_count": 1080,
+  "verification": {
+    "all_group_run_counts_match": true,
+    "all_sample_exact_rollback_match": true,
+    "all_pair_strategy_task_keys_match": true
+  },
+  "groups": [
+    {
+      "scenario": "slow_empty_layers_ip_nonempty",
+      "limit": 1,
+      "artifact": "web-leasing-matrix-slow-empty-ip-l1-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "condition_row_count": 595400,
+        "note": "Full run queue; no key filter.",
+        "scenario": "slow_empty_layers_ip_nonempty",
+        "task_key_filter_count": 0,
+        "task_key_filter_sha256": null,
+        "uses_full_run_queue": true
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "priority-keys": {
+          "candidate_ms": {
+            "p50": 3399.2795,
+            "p95": 4278.7892999999995
+          },
+          "sample_count": 30,
+          "total_ms": {
+            "max": 5174.725,
+            "p50": 3970.949,
+            "p95": 4918.106849999998
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "candidate_ms": {
+            "p50": 3480.6414999999997,
+            "p95": 4276.758249999999
+          },
+          "sample_count": 30,
+          "total_ms": {
+            "max": 5285.153,
+            "p50": 4099.6535,
+            "p95": 5007.399
+          }
+        },
+        "tiered": {
+          "candidate_ms": {
+            "p50": 2851.5765,
+            "p95": 3230.7168999999994
+          },
+          "sample_count": 30,
+          "total_ms": {
+            "max": 3999.6,
+            "p50": 3386.4915,
+            "p95": 3791.5535999999997
+          }
+        }
+      }
+    },
+    {
+      "scenario": "slow_empty_layers_ip_nonempty",
+      "limit": 8,
+      "artifact": "web-leasing-matrix-slow_empty_layers_ip_nonempty-l8-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "slow_empty_layers_ip_nonempty",
+        "condition_row_count": 595400,
+        "task_key_filter_count": 0,
+        "task_key_filter_sha256": null,
+        "uses_full_run_queue": true,
+        "note": "Full run queue; no key filter."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 3285.7985,
+            "p95": 3813.67055,
+            "max": 4125.234
+          },
+          "candidate_ms": {
+            "p50": 2756.9515,
+            "p95": 3241.1821999999997
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 3927.379,
+            "p95": 4241.1812,
+            "max": 4531.077
+          },
+          "candidate_ms": {
+            "p50": 3353.8785,
+            "p95": 3753.4849999999997
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 3936.7835,
+            "p95": 4275.1807499999995,
+            "max": 4391.866
+          },
+          "candidate_ms": {
+            "p50": 3394.701,
+            "p95": 3687.7253499999997
+          }
+        }
+      }
+    },
+    {
+      "scenario": "comment_nonempty",
+      "limit": 1,
+      "artifact": "web-leasing-matrix-comment_nonempty-l1-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "comment_nonempty",
+        "condition_row_count": 191852,
+        "task_key_filter_count": 8,
+        "task_key_filter_sha256": "b0c27d5a2489c26c256ed9402c5d2f1ef8751f0c4e5818a73744f6fd400175d0",
+        "uses_full_run_queue": false,
+        "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 8.4915,
+            "p95": 12.9176,
+            "max": 24.271
+          },
+          "candidate_ms": {
+            "p50": 1.995,
+            "p95": 4.0805
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 5.761,
+            "p95": 8.13785,
+            "max": 8.824
+          },
+          "candidate_ms": {
+            "p50": 0.4155,
+            "p95": 1.09295
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 14.2955,
+            "p95": 22.314749999999997,
+            "max": 24.097
+          },
+          "candidate_ms": {
+            "p50": 8.127500000000001,
+            "p95": 15.122099999999993
+          }
+        }
+      }
+    },
+    {
+      "scenario": "comment_nonempty",
+      "limit": 8,
+      "artifact": "web-leasing-matrix-comment_nonempty-l8-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "comment_nonempty",
+        "condition_row_count": 191852,
+        "task_key_filter_count": 8,
+        "task_key_filter_sha256": "b0c27d5a2489c26c256ed9402c5d2f1ef8751f0c4e5818a73744f6fd400175d0",
+        "uses_full_run_queue": false,
+        "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 8.4355,
+            "p95": 14.502699999999997,
+            "max": 19.221
+          },
+          "candidate_ms": {
+            "p50": 1.758,
+            "p95": 2.811549999999999
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 5.9935,
+            "p95": 11.077149999999996,
+            "max": 12.988
+          },
+          "candidate_ms": {
+            "p50": 0.3435,
+            "p95": 0.5899999999999999
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 15.535499999999999,
+            "p95": 22.7372,
+            "max": 24.372
+          },
+          "candidate_ms": {
+            "p50": 8.135,
+            "p95": 14.276799999999998
+          }
+        }
+      }
+    },
+    {
+      "scenario": "old_era_nonempty",
+      "limit": 1,
+      "artifact": "web-leasing-matrix-old_era_nonempty-l1-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "old_era_nonempty",
+        "condition_row_count": 537013,
+        "task_key_filter_count": 8,
+        "task_key_filter_sha256": "ad60926d28c074b1d5d378fb138ef070bf7620774fe5a2e933a2cc4301034f79",
+        "uses_full_run_queue": false,
+        "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 7.5440000000000005,
+            "p95": 10.44265,
+            "max": 11.778
+          },
+          "candidate_ms": {
+            "p50": 1.6360000000000001,
+            "p95": 2.4674
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 5.0655,
+            "p95": 7.493849999999998,
+            "max": 8.018
+          },
+          "candidate_ms": {
+            "p50": 0.35150000000000003,
+            "p95": 0.5584
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 11.8555,
+            "p95": 17.742149999999995,
+            "max": 18.365
+          },
+          "candidate_ms": {
+            "p50": 6.3895,
+            "p95": 10.63025
+          }
+        }
+      }
+    },
+    {
+      "scenario": "old_era_nonempty",
+      "limit": 8,
+      "artifact": "web-leasing-matrix-old_era_nonempty-l8-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "old_era_nonempty",
+        "condition_row_count": 537013,
+        "task_key_filter_count": 8,
+        "task_key_filter_sha256": "ad60926d28c074b1d5d378fb138ef070bf7620774fe5a2e933a2cc4301034f79",
+        "uses_full_run_queue": false,
+        "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 12.920000000000002,
+            "p95": 19.2036,
+            "max": 21.891
+          },
+          "candidate_ms": {
+            "p50": 3.0465,
+            "p95": 4.536699999999999
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 7.197,
+            "p95": 11.4254,
+            "max": 12.706
+          },
+          "candidate_ms": {
+            "p50": 0.375,
+            "p95": 0.6107999999999999
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 15.346499999999999,
+            "p95": 20.979999999999997,
+            "max": 21.441
+          },
+          "candidate_ms": {
+            "p50": 6.788,
+            "p95": 11.261099999999999
+          }
+        }
+      }
+    },
+    {
+      "scenario": "full_empty_key_filter",
+      "limit": 1,
+      "artifact": "web-leasing-matrix-full_empty_key_filter-l1-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "full_empty_key_filter",
+        "condition_row_count": 289568,
+        "task_key_filter_count": 8,
+        "task_key_filter_sha256": "30a66244454f6704f7fda66a4d012419f70e1681d076ff3bb593efc8bfd2a844",
+        "uses_full_run_queue": false,
+        "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 12.049,
+            "p95": 16.2036,
+            "max": 17.121
+          },
+          "candidate_ms": {
+            "p50": 4.3105,
+            "p95": 5.8483
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 5.1899999999999995,
+            "p95": 5.9671,
+            "max": 6.277
+          },
+          "candidate_ms": {
+            "p50": 0.4555,
+            "p95": 0.5692999999999999
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 5.047499999999999,
+            "p95": 5.9615,
+            "max": 6.308
+          },
+          "candidate_ms": {
+            "p50": 0.4555,
+            "p95": 0.6278499999999998
+          }
+        }
+      }
+    },
+    {
+      "scenario": "full_empty_key_filter",
+      "limit": 8,
+      "artifact": "web-leasing-matrix-full_empty_key_filter-l8-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "full_empty_key_filter",
+        "condition_row_count": 289568,
+        "task_key_filter_count": 8,
+        "task_key_filter_sha256": "30a66244454f6704f7fda66a4d012419f70e1681d076ff3bb593efc8bfd2a844",
+        "uses_full_run_queue": false,
+        "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 10.666,
+            "p95": 17.850449999999995,
+            "max": 19.908
+          },
+          "candidate_ms": {
+            "p50": 3.8025,
+            "p95": 6.172449999999998
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 4.5215,
+            "p95": 6.7837,
+            "max": 7.2
+          },
+          "candidate_ms": {
+            "p50": 0.4155,
+            "p95": 0.62755
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 5.2085,
+            "p95": 7.352099999999998,
+            "max": 8.403
+          },
+          "candidate_ms": {
+            "p50": 0.4285,
+            "p95": 0.6613499999999997
+          }
+        }
+      }
+    },
+    {
+      "scenario": "retry_dominant",
+      "limit": 1,
+      "artifact": "web-leasing-matrix-retry_dominant-l1-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "retry_dominant",
+        "condition_row_count": 151,
+        "task_key_filter_count": 8,
+        "task_key_filter_sha256": "27ce3d6852de151669ef1bac7fd9202488d4846ee23e76ac0a103f3d91ac85ac",
+        "uses_full_run_queue": false,
+        "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 7.4745,
+            "p95": 9.372049999999998,
+            "max": 11.71
+          },
+          "candidate_ms": {
+            "p50": 1.2225000000000001,
+            "p95": 1.6668499999999997
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 6.4445,
+            "p95": 8.428249999999998,
+            "max": 9.025
+          },
+          "candidate_ms": {
+            "p50": 0.5549999999999999,
+            "p95": 0.68775
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 17.429499999999997,
+            "p95": 21.506149999999998,
+            "max": 24.205
+          },
+          "candidate_ms": {
+            "p50": 10.424,
+            "p95": 15.957249999999995
+          }
+        }
+      }
+    },
+    {
+      "scenario": "retry_dominant",
+      "limit": 8,
+      "artifact": "web-leasing-matrix-retry_dominant-l8-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "retry_dominant",
+        "condition_row_count": 151,
+        "task_key_filter_count": 8,
+        "task_key_filter_sha256": "27ce3d6852de151669ef1bac7fd9202488d4846ee23e76ac0a103f3d91ac85ac",
+        "uses_full_run_queue": false,
+        "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality."
+      },
+      "synthetic_transactional_fixture": false,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 10.6265,
+            "p95": 14.965449999999997,
+            "max": 19.79
+          },
+          "candidate_ms": {
+            "p50": 2.143,
+            "p95": 3.2725499999999994
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 7.2795000000000005,
+            "p95": 11.336549999999995,
+            "max": 12.205
+          },
+          "candidate_ms": {
+            "p50": 0.395,
+            "p95": 0.8345999999999998
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 15.338000000000001,
+            "p95": 25.444549999999992,
+            "max": 29.089
+          },
+          "candidate_ms": {
+            "p50": 8.768,
+            "p95": 16.9822
+          }
+        }
+      }
+    },
+    {
+      "scenario": "unknown_year",
+      "limit": 1,
+      "artifact": "web-leasing-matrix-unknown_year-l1-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "unknown_year",
+        "condition_row_count": 0,
+        "task_key_filter_count": 1,
+        "task_key_filter_sha256": "6cbf89438cda12565569c04e3b5e4c9caa45b248be0085601282acda0b822ea9",
+        "uses_full_run_queue": false,
+        "note": "No real unknown-year candidates exist in this snapshot; each sample inserts one temporary run/task with an absent thread tid and rolls it back.",
+        "synthetic_transactional_fixture": true
+      },
+      "synthetic_transactional_fixture": true,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 6.249499999999999,
+            "p95": 8.260599999999998,
+            "max": 12.115
+          },
+          "candidate_ms": {
+            "p50": 0.516,
+            "p95": 1.3290999999999995
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 6.754,
+            "p95": 8.323749999999999,
+            "max": 9.548
+          },
+          "candidate_ms": {
+            "p50": 0.48250000000000004,
+            "p95": 1.1687999999999994
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 7.015499999999999,
+            "p95": 9.581299999999999,
+            "max": 15.078
+          },
+          "candidate_ms": {
+            "p50": 0.525,
+            "p95": 1.2447499999999996
+          }
+        }
+      }
+    },
+    {
+      "scenario": "unknown_year",
+      "limit": 8,
+      "artifact": "web-leasing-matrix-unknown_year-l8-20261203.json",
+      "sample_count": 90,
+      "selection": {
+        "scenario": "unknown_year",
+        "condition_row_count": 0,
+        "task_key_filter_count": 1,
+        "task_key_filter_sha256": "6a90eba2a6e9ed17159fbf42bbefc214ef19d84486a2df9549fbf9c2e6875826",
+        "uses_full_run_queue": false,
+        "note": "No real unknown-year candidates exist in this snapshot; each sample inserts one temporary run/task with an absent thread tid and rolls it back.",
+        "synthetic_transactional_fixture": true
+      },
+      "synthetic_transactional_fixture": true,
+      "run_counts_match": true,
+      "all_exact_rollback_match": true,
+      "all_pair_selections_match": true,
+      "summary_by_strategy": {
+        "tiered": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 14.219000000000001,
+            "p95": 18.875399999999996,
+            "max": 22.853
+          },
+          "candidate_ms": {
+            "p50": 4.6185,
+            "p95": 7.86145
+          }
+        },
+        "priority-keys": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 7.0115,
+            "p95": 9.122,
+            "max": 10.669
+          },
+          "candidate_ms": {
+            "p50": 0.4255,
+            "p95": 0.7438499999999999
+          }
+        },
+        "priority-preaggregated-old-tids": {
+          "sample_count": 30,
+          "total_ms": {
+            "p50": 7.426,
+            "p95": 10.092999999999998,
+            "max": 11.58
+          },
+          "candidate_ms": {
+            "p50": 0.478,
+            "p95": 0.6466999999999999
+          }
+        }
+      }
+    }
+  ],
+  "notes": [
+    "Initial group preceded sample_index multiplier fix; pair_index/order_index/strategy remain unique, but worker sample_index values can repeat. Remaining groups use corrected multiplier.",
+    "The v2 index was installed on the isolated clone before all matrix groups; index-state/cache timing is sequential, not same-state A/B.",
+    "The slow_empty_layers_ip_nonempty groups use the full 595400-row eligible queue; comment, old-era, retry and terminal-empty groups use up to 8 real task-key slices and are focused workload evidence, not full-queue distribution tests.",
+    "No real unknown-year candidate exists in the snapshot; unknown_year groups use one temporary missing-thread task per sample and roll back the enclosing transaction.",
+    "All measured strategy calls commit only a savepoint inside an outer rollback transaction; this matrix does not measure durable commit cost or multiworker locking."
+  ],
+  "samples_csv": "web-leasing-matrix-samples-20261203.csv",
+  "interleaved_pair_count": 360
+}

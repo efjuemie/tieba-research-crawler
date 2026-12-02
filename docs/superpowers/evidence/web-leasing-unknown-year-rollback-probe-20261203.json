@@ -1,0 +1,212 @@
+{
+  "cache_note": "Warm/cache-active group; task/attempt counts are checked once at group start/end, and each sample performs exact MVCC before/after row rollback checks.",
+  "database": "tieba_data_lease_test",
+  "exhausted_task_keys": [],
+  "index_state": "original 13 plus default_v2 valid+ready",
+  "limit": 1,
+  "now": "2026-12-02T16:11:59.740719+00:00",
+  "prioritize_comments": true,
+  "priority_min_thread_year": 2021,
+  "run_counts_after": {
+    "attempts": 0,
+    "tasks": 0
+  },
+  "run_counts_before": {
+    "attempts": 0,
+    "tasks": 0
+  },
+  "run_counts_match": true,
+  "run_id": "f45acf76-e036-40ca-9c4a-d7d417f4a9ad",
+  "samples": [
+    {
+      "candidate_ms": 1.721,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "ff3c5143cab069cebf84358bf5878611cdbdd2f883ee48d2b71b29032ed4be10"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 0.821,
+      "exhaustion_queries": 1,
+      "leased_task_keys": [
+        "0fecd39a0c355523e05835eaf7c1ce058310ddd578a7d1ca92094e46456585e6"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.609,
+      "pair_index": 1,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": null,
+        "counts_before": null,
+        "counts_match": null,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": []
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": []
+        }
+      },
+      "rows": 1,
+      "sample_index": 1,
+      "scenario": "unknown_year",
+      "strategy": "tiered",
+      "task_key_filter_count": 1,
+      "task_key_filter_sha256": "fcfd5e2a0a08eaf163e0776f0b8802a63f1e99377a059d0e2a4aa51ef4632e51",
+      "total_ms": 17.437,
+      "write_ms": 1.938,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 1.84,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "ed6f2cf4de602d196b32ceecfca7ef4e1d68c12e5b8ce816bcf01c61441b4d51"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 0.771,
+      "exhaustion_queries": 1,
+      "leased_task_keys": [
+        "0fecd39a0c355523e05835eaf7c1ce058310ddd578a7d1ca92094e46456585e6"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.47,
+      "pair_index": 1,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.635,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": null,
+        "counts_before": null,
+        "counts_match": null,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": []
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": []
+        }
+      },
+      "rows": 1,
+      "sample_index": 2,
+      "scenario": "unknown_year",
+      "strategy": "priority-keys",
+      "task_key_filter_count": 1,
+      "task_key_filter_sha256": "fcfd5e2a0a08eaf163e0776f0b8802a63f1e99377a059d0e2a4aa51ef4632e51",
+      "total_ms": 13.471,
+      "write_ms": 1.496,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 1.524,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "9964e23024f285d5a0dc12f0f332249d04f9fa7d6b3c708b73425410a602cac1"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 0.369,
+      "exhaustion_queries": 1,
+      "leased_task_keys": [
+        "0fecd39a0c355523e05835eaf7c1ce058310ddd578a7d1ca92094e46456585e6"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 3,
+      "other_sql_ms": 0.641,
+      "pair_index": 1,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.817,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": null,
+        "counts_before": null,
+        "counts_match": null,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": []
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": []
+        }
+      },
+      "rows": 1,
+      "sample_index": 3,
+      "scenario": "unknown_year",
+      "strategy": "priority-preaggregated-old-tids",
+      "task_key_filter_count": 1,
+      "task_key_filter_sha256": "fcfd5e2a0a08eaf163e0776f0b8802a63f1e99377a059d0e2a4aa51ef4632e51",
+      "total_ms": 9.633,
+      "write_ms": 0.584,
+      "write_queries": 2
+    }
+  ],
+  "scenario": "unknown_year",
+  "selection": {
+    "condition_row_count": 0,
+    "note": "No real unknown-year candidates exist in this snapshot; each sample inserts one temporary run/task with an absent thread tid and rolls it back.",
+    "scenario": "unknown_year",
+    "synthetic_transactional_fixture": true,
+    "task_key_filter_count": 1,
+    "task_key_filter_sha256": "fcfd5e2a0a08eaf163e0776f0b8802a63f1e99377a059d0e2a4aa51ef4632e51",
+    "uses_full_run_queue": false
+  },
+  "source_run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "status": "completed",
+  "strategies": [
+    "tiered",
+    "priority-keys",
+    "priority-preaggregated-old-tids"
+  ],
+  "summary_by_strategy": {
+    "priority-keys": {
+      "candidate_ms": {
+        "p50": 1.84,
+        "p95": 1.84
+      },
+      "sample_count": 1,
+      "total_ms": {
+        "max": 13.471,
+        "p50": 13.471,
+        "p95": 13.471
+      }
+    },
+    "priority-preaggregated-old-tids": {
+      "candidate_ms": {
+        "p50": 1.524,
+        "p95": 1.524
+      },
+      "sample_count": 1,
+      "total_ms": {
+        "max": 9.633,
+        "p50": 9.633,
+        "p95": 9.633
+      }
+    },
+    "tiered": {
+      "candidate_ms": {
+        "p50": 1.721,
+        "p95": 1.721
+      },
+      "sample_count": 1,
+      "total_ms": {
+        "max": 17.437,
+        "p50": 17.437,
+        "p95": 17.437
+      }
+    }
+  },
+  "synthetic_transactional_fixture": true,
+  "task_key_filter_count": 1,
+  "task_key_filter_sha256": "fcfd5e2a0a08eaf163e0776f0b8802a63f1e99377a059d0e2a4aa51ef4632e51"
+}

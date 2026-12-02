@@ -1,0 +1,116 @@
+{
+  "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "now": "2026-12-02T16:11:59.740719+00:00",
+  "priority_min_thread_year": 2021,
+  "prioritize_comments": true,
+  "strategies": [
+    "tiered",
+    "priority-keys",
+    "priority-preaggregated-old-tids"
+  ],
+  "sample_pairs_per_group": 30,
+  "index_state": "original 13 plus default_v2 valid+ready",
+  "groups": [
+    {
+      "scenario": "slow_empty_layers_ip_nonempty",
+      "limit": 1,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-slow-empty-ip-l1-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "slow_empty_layers_ip_nonempty",
+      "limit": 8,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-slow_empty_layers_ip_nonempty-l8-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "comment_nonempty",
+      "limit": 1,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-comment_nonempty-l1-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "comment_nonempty",
+      "limit": 8,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-comment_nonempty-l8-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "old_era_nonempty",
+      "limit": 1,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-old_era_nonempty-l1-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "old_era_nonempty",
+      "limit": 8,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-old_era_nonempty-l8-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "full_empty_key_filter",
+      "limit": 1,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-full_empty_key_filter-l1-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "full_empty_key_filter",
+      "limit": 8,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-full_empty_key_filter-l8-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "retry_dominant",
+      "limit": 1,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-retry_dominant-l1-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "retry_dominant",
+      "limit": 8,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-retry_dominant-l8-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "unknown_year",
+      "limit": 1,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-unknown_year-l1-20261203.json",
+      "sample_count": 90
+    },
+    {
+      "scenario": "unknown_year",
+      "limit": 8,
+      "status": "completed",
+      "artifact": "web-leasing-matrix-unknown_year-l8-20261203.json",
+      "sample_count": 90
+    }
+  ],
+  "notes": [
+    "Initial group preceded sample_index multiplier fix; pair_index/order_index/strategy remain unique, but worker sample_index values can repeat. Remaining groups use corrected multiplier.",
+    "The v2 index was installed on the isolated clone before all matrix groups; index-state/cache timing is sequential, not same-state A/B.",
+    "The slow_empty_layers_ip_nonempty groups use the full 595400-row eligible queue; comment, old-era, retry and terminal-empty groups use up to 8 real task-key slices and are focused workload evidence, not full-queue distribution tests.",
+    "No real unknown-year candidate exists in the snapshot; unknown_year groups use one temporary missing-thread task per sample and roll back the enclosing transaction.",
+    "All measured strategy calls commit only a savepoint inside an outer rollback transaction; this matrix does not measure durable commit cost or multiworker locking."
+  ],
+  "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+  "group_count": 12,
+  "total_sample_count": 1080,
+  "verification": {
+    "all_group_run_counts_match": true,
+    "all_sample_exact_rollback_match": true,
+    "all_pair_strategy_task_keys_match": true
+  },
+  "samples_csv": "web-leasing-matrix-samples-20261203.csv",
+  "interleaved_pair_count": 360
+}

@@ -1,0 +1,4788 @@
+{
+  "cache_mode": "warm; per-sample counts and rollback probes run before/after timing",
+  "commit_cost_ms": null,
+  "database": {
+    "database": "tieba_data_lease_test",
+    "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit"
+  },
+  "limit": 1,
+  "limitations": [
+    "This is the live source snapshot clone only; no synthetic rows were inserted.",
+    "Each public lease call committed to a savepoint; the outer transaction was rolled back and exact task/attempt row snapshots plus run counts were compared.",
+    "No real-commit cost or cold-cache result is represented."
+  ],
+  "now": "2026-12-02T16:11:59.740719+00:00",
+  "paired_samples": 30,
+  "prioritize_comments": true,
+  "priority_cutoff": "2021-01-01T00:00:00+08:00",
+  "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "samples": [
+    {
+      "candidate_ms": 3494.769,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 163.262,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 2.968,
+      "pair_index": 1,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 1,
+      "strategy": "tiered",
+      "total_ms": 3684.49,
+      "write_ms": 9.754,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2787.945,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 128.236,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 2.814,
+      "pair_index": 1,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.386,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 2,
+      "strategy": "priority-keys",
+      "total_ms": 2944.759,
+      "write_ms": 6.037,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2954.599,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 128.448,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.133,
+      "pair_index": 2,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.313,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 3,
+      "strategy": "priority-keys",
+      "total_ms": 3102.997,
+      "write_ms": 1.093,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3792.226,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 207.688,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.063,
+      "pair_index": 2,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 4,
+      "strategy": "tiered",
+      "total_ms": 4018.069,
+      "write_ms": 10.308,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3628.178,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 159.276,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.105,
+      "pair_index": 3,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 5,
+      "strategy": "tiered",
+      "total_ms": 3805.318,
+      "write_ms": 8.578,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2883.96,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 191.54,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.007,
+      "pair_index": 3,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 17.679,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 6,
+      "strategy": "priority-keys",
+      "total_ms": 3100.758,
+      "write_ms": 1.559,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2871.044,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 142.547,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.987,
+      "pair_index": 4,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 15.203,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 7,
+      "strategy": "priority-keys",
+      "total_ms": 3035.999,
+      "write_ms": 1.02,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3644.071,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 164.105,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.981,
+      "pair_index": 4,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 8,
+      "strategy": "tiered",
+      "total_ms": 3822.444,
+      "write_ms": 8.683,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3804.837,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 157.448,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.894,
+      "pair_index": 5,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 9,
+      "strategy": "tiered",
+      "total_ms": 3976.388,
+      "write_ms": 8.338,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2966.176,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 176.704,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.159,
+      "pair_index": 5,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 14.04,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 10,
+      "strategy": "priority-keys",
+      "total_ms": 3163.657,
+      "write_ms": 1.291,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2859.181,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 532.942,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.077,
+      "pair_index": 6,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 14.076,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 11,
+      "strategy": "priority-keys",
+      "total_ms": 3413.509,
+      "write_ms": 2.405,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3473.912,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 524.652,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.153,
+      "pair_index": 6,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 12,
+      "strategy": "tiered",
+      "total_ms": 4013.326,
+      "write_ms": 8.695,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3589.221,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 532.245,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.66,
+      "pair_index": 7,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 13,
+      "strategy": "tiered",
+      "total_ms": 4137.331,
+      "write_ms": 8.463,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2873.066,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 524.032,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.77,
+      "pair_index": 7,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.781,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 14,
+      "strategy": "priority-keys",
+      "total_ms": 3416.522,
+      "write_ms": 0.781,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2936.297,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 563.051,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.932,
+      "pair_index": 8,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 18.015,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 15,
+      "strategy": "priority-keys",
+      "total_ms": 3524.935,
+      "write_ms": 1.865,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3597.183,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 516.448,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.813,
+      "pair_index": 8,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 16,
+      "strategy": "tiered",
+      "total_ms": 4127.121,
+      "write_ms": 8.056,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3440.357,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 516.104,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.861,
+      "pair_index": 9,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 17,
+      "strategy": "tiered",
+      "total_ms": 3969.878,
+      "write_ms": 8.178,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2869.081,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 531.809,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.763,
+      "pair_index": 9,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 14.035,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 18,
+      "strategy": "priority-keys",
+      "total_ms": 3420.237,
+      "write_ms": 0.846,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2804.421,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 546.864,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.047,
+      "pair_index": 10,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.388,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 19,
+      "strategy": "priority-keys",
+      "total_ms": 3370.428,
+      "write_ms": 0.934,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3503.24,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 500.143,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.673,
+      "pair_index": 10,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 20,
+      "strategy": "tiered",
+      "total_ms": 4016.413,
+      "write_ms": 8.203,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2560.025,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 564.334,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.135,
+      "pair_index": 11,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 21,
+      "strategy": "tiered",
+      "total_ms": 3138.79,
+      "write_ms": 8.813,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3532.286,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 664.794,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.785,
+      "pair_index": 11,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.311,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 22,
+      "strategy": "priority-keys",
+      "total_ms": 4216.296,
+      "write_ms": 0.874,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3248.119,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 525.899,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.053,
+      "pair_index": 12,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.343,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 23,
+      "strategy": "priority-keys",
+      "total_ms": 3793.367,
+      "write_ms": 0.894,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2994.618,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 557.019,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.699,
+      "pair_index": 12,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 24,
+      "strategy": "tiered",
+      "total_ms": 3567.695,
+      "write_ms": 10.495,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2614.676,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 585.415,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.91,
+      "pair_index": 13,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 25,
+      "strategy": "tiered",
+      "total_ms": 3216.141,
+      "write_ms": 9.732,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3282.047,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 561.274,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.692,
+      "pair_index": 13,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.608,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 26,
+      "strategy": "priority-keys",
+      "total_ms": 3861.953,
+      "write_ms": 0.987,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3468.411,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 548.709,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.669,
+      "pair_index": 14,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.422,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 27,
+      "strategy": "priority-keys",
+      "total_ms": 4034.728,
+      "write_ms": 0.972,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2615.742,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 534.056,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.039,
+      "pair_index": 14,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 28,
+      "strategy": "tiered",
+      "total_ms": 3164.698,
+      "write_ms": 8.839,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2587.964,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 536.939,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.707,
+      "pair_index": 15,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 29,
+      "strategy": "tiered",
+      "total_ms": 3139.738,
+      "write_ms": 8.636,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3243.428,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 519.942,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.685,
+      "pair_index": 15,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.495,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 30,
+      "strategy": "priority-keys",
+      "total_ms": 3780.879,
+      "write_ms": 0.896,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3335.136,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 525.626,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.834,
+      "pair_index": 16,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.032,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 31,
+      "strategy": "priority-keys",
+      "total_ms": 3879.242,
+      "write_ms": 0.9,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2617.759,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 532.594,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.862,
+      "pair_index": 16,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 32,
+      "strategy": "tiered",
+      "total_ms": 3164.397,
+      "write_ms": 9.143,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2595.851,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 551.319,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.983,
+      "pair_index": 17,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 33,
+      "strategy": "tiered",
+      "total_ms": 3163.775,
+      "write_ms": 11.121,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3269.232,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 533.776,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.248,
+      "pair_index": 17,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.619,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 34,
+      "strategy": "priority-keys",
+      "total_ms": 3822.662,
+      "write_ms": 0.848,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3284.092,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 521.767,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.837,
+      "pair_index": 18,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.979,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 35,
+      "strategy": "priority-keys",
+      "total_ms": 3825.353,
+      "write_ms": 0.999,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2539.429,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 563.964,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.695,
+      "pair_index": 18,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 36,
+      "strategy": "tiered",
+      "total_ms": 3116.434,
+      "write_ms": 8.152,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2644.835,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 538.062,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.842,
+      "pair_index": 19,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 37,
+      "strategy": "tiered",
+      "total_ms": 3196.458,
+      "write_ms": 8.408,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3230.713,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 519.592,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.665,
+      "pair_index": 19,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.425,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 38,
+      "strategy": "priority-keys",
+      "total_ms": 3768.704,
+      "write_ms": 0.822,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3259.949,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 548.75,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.647,
+      "pair_index": 20,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 37.374,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 39,
+      "strategy": "priority-keys",
+      "total_ms": 3851.923,
+      "write_ms": 1.56,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3019.812,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 553.485,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.837,
+      "pair_index": 20,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 40,
+      "strategy": "tiered",
+      "total_ms": 3587.967,
+      "write_ms": 9.422,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2591.619,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 539.466,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.661,
+      "pair_index": 21,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 41,
+      "strategy": "tiered",
+      "total_ms": 3145.472,
+      "write_ms": 9.218,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3371.424,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 540.813,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.661,
+      "pair_index": 21,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.259,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 42,
+      "strategy": "priority-keys",
+      "total_ms": 3929.519,
+      "write_ms": 0.792,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3248.973,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 535.019,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.702,
+      "pair_index": 22,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.525,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 43,
+      "strategy": "priority-keys",
+      "total_ms": 3801.704,
+      "write_ms": 1.019,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2534.556,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 549.779,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.049,
+      "pair_index": 22,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 44,
+      "strategy": "tiered",
+      "total_ms": 3098.644,
+      "write_ms": 8.27,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2633.587,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 543.725,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.684,
+      "pair_index": 23,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 45,
+      "strategy": "tiered",
+      "total_ms": 3191.215,
+      "write_ms": 8.762,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3232.685,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 546.12,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.663,
+      "pair_index": 23,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.867,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 46,
+      "strategy": "priority-keys",
+      "total_ms": 3797.674,
+      "write_ms": 0.821,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3240.147,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 546.596,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.702,
+      "pair_index": 24,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 14.728,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 47,
+      "strategy": "priority-keys",
+      "total_ms": 3807.516,
+      "write_ms": 1.472,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2681.325,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 561.67,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.712,
+      "pair_index": 24,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 48,
+      "strategy": "tiered",
+      "total_ms": 3256.756,
+      "write_ms": 8.418,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2544.085,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 559.69,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.752,
+      "pair_index": 25,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 49,
+      "strategy": "tiered",
+      "total_ms": 3117.553,
+      "write_ms": 8.771,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3219.003,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 547.133,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.914,
+      "pair_index": 25,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.209,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 50,
+      "strategy": "priority-keys",
+      "total_ms": 3784.637,
+      "write_ms": 0.806,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3212.664,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 539.336,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 1.111,
+      "pair_index": 26,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.491,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 51,
+      "strategy": "priority-keys",
+      "total_ms": 3771.347,
+      "write_ms": 1.008,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2546.592,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 537.722,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.797,
+      "pair_index": 26,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 52,
+      "strategy": "tiered",
+      "total_ms": 3098.343,
+      "write_ms": 8.762,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2633.804,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 521.86,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.896,
+      "pair_index": 27,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 53,
+      "strategy": "tiered",
+      "total_ms": 3169.432,
+      "write_ms": 8.319,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3331.841,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 532.417,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 1.054,
+      "pair_index": 27,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.161,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 54,
+      "strategy": "priority-keys",
+      "total_ms": 3883.369,
+      "write_ms": 0.711,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3344.954,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 554.695,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.655,
+      "pair_index": 28,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.418,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 55,
+      "strategy": "priority-keys",
+      "total_ms": 3955.866,
+      "write_ms": 39.516,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2740.64,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 508.615,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.936,
+      "pair_index": 28,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 56,
+      "strategy": "tiered",
+      "total_ms": 3266.07,
+      "write_ms": 11.261,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2549.435,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 578.395,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.953,
+      "pair_index": 29,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 57,
+      "strategy": "tiered",
+      "total_ms": 3142.265,
+      "write_ms": 8.848,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3259.552,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 554.513,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 3.938,
+      "pair_index": 29,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 13.51,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 58,
+      "strategy": "priority-keys",
+      "total_ms": 3835.97,
+      "write_ms": 0.688,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 3219.585,
+      "candidate_queries": 1,
+      "candidate_sql_sha256": [
+        "533a0ccf39c3c3b2fd74f1d7bec2c5debe3a1630232e2ebbd3b1c5fe88605e44"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 516.299,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 1,
+      "other_sql_ms": 0.894,
+      "pair_index": 30,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 12.836,
+      "readback_queries": 1,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 59,
+      "strategy": "priority-keys",
+      "total_ms": 3753.758,
+      "write_ms": 0.7,
+      "write_queries": 2
+    },
+    {
+      "candidate_ms": 2523.484,
+      "candidate_queries": 3,
+      "candidate_sql_sha256": [
+        "fcc9323e85daea18b76b3f88c3536284bdd7d41c653f1d9b83c2004ca59a822f",
+        "a019d77b0be35ecbb29edf795fef2f4460a4a69959aa3cf5b78028945d5c0bf8",
+        "24441eddf6368eed01717e4a50fe21ee3d8bae2fd077c049f17034b3ed156ecf"
+      ],
+      "exhausted_task_keys": [],
+      "exhaustion_ms": 549.228,
+      "leased_task_keys": [
+        "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7"
+      ],
+      "limit": 1,
+      "now": "2026-12-02T16:11:59.740719+00:00",
+      "order_index": 2,
+      "other_sql_ms": 0.834,
+      "pair_index": 30,
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "readback_ms": 0.0,
+      "readback_queries": 0,
+      "rollback": {
+        "counts_after": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_before": {
+          "attempts": 220293,
+          "tasks": 884968
+        },
+        "counts_match": true,
+        "exact_rows_match_before_snapshot": true,
+        "rows_after": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        },
+        "rows_before": {
+          "attempts": [],
+          "tasks": [
+            {
+              "attempts": 0,
+              "completed_at": null,
+              "last_error_type": null,
+              "lease_generation": 0,
+              "lease_owner": null,
+              "lease_token_sha256": null,
+              "lease_until": null,
+              "leased_at": null,
+              "max_attempts": 3,
+              "next_retry_at": null,
+              "status": "pending_web",
+              "task_key": "eae98ed71c70521ad42aed63b428bb5b3d5089439cadbf10ff5f39ee268f75c7",
+              "updated_at": "2026-11-26T01:35:33.641688+00:00"
+            }
+          ]
+        }
+      },
+      "rows": 1,
+      "sample_index": 60,
+      "strategy": "tiered",
+      "total_ms": 3086.009,
+      "write_ms": 8.102,
+      "write_queries": 2
+    }
+  ],
+  "schedule": "tiered-first on odd pairs; priority-keys-first on even pairs",
+  "summary": {
+    "priority-keys": {
+      "candidate_ms": {
+        "p50": 3236.416,
+        "p95": 3424.76685
+      },
+      "sample_count": 30,
+      "total_ms": {
+        "max": 4216.296,
+        "p50": 3789.0020000000004,
+        "p95": 3999.2401
+      }
+    },
+    "tiered": {
+      "candidate_ms": {
+        "p50": 2639.3195,
+        "p95": 3725.5562499999996
+      },
+      "sample_count": 30,
+      "total_ms": {
+        "max": 4137.331,
+        "p50": 3206.2995,
+        "p95": 4078.0476
+      }
+    }
+  }
+}

@@ -180,6 +180,8 @@ uv run python -m src.research field-backfill --run-id YOUR_RUN_ID --target-type 
 
 网页补采不替代 API 回溯，也不会为身份或字段缺少证据的记录补造数据。
 
+网页任务租赁性能候选只在隔离 PostgreSQL 副本测试。当前完整队列慢组合的候选路径未达到性能门槛，正式租赁代码保持原实现；基准和数据保留核验见[网页补采任务租赁验证](docs/WEB_LEASING_VALIDATION.md)。
+
 ## 导出与媒体
 
 导出本机数据库为 CSV：
@@ -211,6 +213,7 @@ uv run python -m src.research export --help
 
 - [架构与数据边界](docs/ARCHITECTURE.md)
 - [字段来源与验证范围](docs/FIELD_SOURCE_AUDIT.md)
+- [网页补采任务租赁验证](docs/WEB_LEASING_VALIDATION.md)
 - [历史主题发现可行性与阶段性结果](docs/PC_HISTORICAL_DISCOVERY_FEASIBILITY.md)
 - [开发记录](docs/DEVELOPMENT_LOG.md)
 - [本机 IDE 运行指南](docs/IDE_SETUP.md)

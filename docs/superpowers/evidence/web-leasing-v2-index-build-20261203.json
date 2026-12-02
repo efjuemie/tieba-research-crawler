@@ -1,0 +1,85 @@
+{
+  "after": [
+    {
+      "index_name": "ix_research_web_enrichment_task_run_id",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 6782976
+    },
+    {
+      "index_name": "ix_research_web_enrichment_task_status",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 6569984
+    },
+    {
+      "index_name": "ix_research_web_enrichment_task_tid",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 8495104
+    },
+    {
+      "index_name": "ix_rwt_active_lease_default_v2",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 119054336
+    },
+    {
+      "index_name": "ix_rwt_active_lease_newest",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 119054336
+    },
+    {
+      "index_name": "ix_rwt_active_lease_tid_desc",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 113508352
+    },
+    {
+      "index_name": "research_web_enrichment_task_pkey",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 88522752
+    }
+  ],
+  "before": [
+    {
+      "index_name": "ix_research_web_enrichment_task_run_id",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 6782976
+    },
+    {
+      "index_name": "ix_research_web_enrichment_task_status",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 6569984
+    },
+    {
+      "index_name": "ix_research_web_enrichment_task_tid",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 8495104
+    },
+    {
+      "index_name": "ix_rwt_active_lease_newest",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 119054336
+    },
+    {
+      "index_name": "ix_rwt_active_lease_tid_desc",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 113508352
+    },
+    {
+      "index_name": "research_web_enrichment_task_pkey",
+      "is_ready": true,
+      "is_valid": true,
+      "size_bytes": 88522752
+    }
+  ],
+  "created": true
+}

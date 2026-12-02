@@ -1,0 +1,56 @@
+{
+  "database": "tieba_data_lease_test",
+  "max_selected_keys_per_scenario": 8,
+  "now": "2026-12-02T16:11:59.740719+00:00",
+  "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "scenarios": [
+    {
+      "condition_row_count": 595400,
+      "note": "Full run queue; no key filter.",
+      "scenario": "slow_empty_layers_ip_nonempty",
+      "task_key_filter_count": 0,
+      "task_key_filter_sha256": null,
+      "uses_full_run_queue": true
+    },
+    {
+      "condition_row_count": 191852,
+      "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality.",
+      "scenario": "comment_nonempty",
+      "task_key_filter_count": 8,
+      "task_key_filter_sha256": "b0c27d5a2489c26c256ed9402c5d2f1ef8751f0c4e5818a73744f6fd400175d0",
+      "uses_full_run_queue": false
+    },
+    {
+      "condition_row_count": 537013,
+      "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality.",
+      "scenario": "old_era_nonempty",
+      "task_key_filter_count": 8,
+      "task_key_filter_sha256": "ad60926d28c074b1d5d378fb138ef070bf7620774fe5a2e933a2cc4301034f79",
+      "uses_full_run_queue": false
+    },
+    {
+      "condition_row_count": 289568,
+      "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality.",
+      "scenario": "full_empty_key_filter",
+      "task_key_filter_count": 8,
+      "task_key_filter_sha256": "30a66244454f6704f7fda66a4d012419f70e1681d076ff3bb593efc8bfd2a844",
+      "uses_full_run_queue": false
+    },
+    {
+      "condition_row_count": 151,
+      "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality.",
+      "scenario": "retry_dominant",
+      "task_key_filter_count": 8,
+      "task_key_filter_sha256": "27ce3d6852de151669ef1bac7fd9202488d4846ee23e76ac0a103f3d91ac85ac",
+      "uses_full_run_queue": false
+    },
+    {
+      "condition_row_count": 0,
+      "note": "Real snapshot rows are restricted by task_key for scenario focus; this does not preserve full-queue cardinality.",
+      "scenario": "unknown_year",
+      "task_key_filter_count": 0,
+      "task_key_filter_sha256": null,
+      "uses_full_run_queue": false
+    }
+  ]
+}

@@ -10,6 +10,7 @@ from tiebameow.models.orm import Forum as BaseForum
 from tiebameow.models.orm import Thread as BaseThread
 from tiebameow.utils.time_utils import SHANGHAI_TZ
 
+from scripts.web_leasing_experiment import priority_key_statement
 from src.core.models import ResearchRun, ResearchTaskScope
 from src.research.models import (
     RESEARCH_TABLES,
@@ -2558,14 +2559,16 @@ async def test_priority_key_candidate_keeps_unknown_year_and_ip_only(research_db
         only_missing_fields=True,
     )
     with Session(engine) as session:
-        statement = web_tasks_mod._priority_lease_key_statement(
+        statement = priority_key_statement(
             eligible=ResearchWebEnrichmentTask.task_key.in_(summary.task_keys),
             cutoff=datetime(2021, 1, 1, tzinfo=SHANGHAI_TZ),
             limit=1,
         )
         assert session.scalars(statement).all() == list(summary.task_keys)
         task = session.get(ResearchWebEnrichmentTask, summary.task_keys[0])
-        assert task is not None and task.status == "pending_web" and task.attempts == 0
+        assert task is not None
+        assert task.status == "pending_web"
+        assert task.attempts == 0
 
 
 @pytest.mark.asyncio

@@ -1,0 +1,1159 @@
+{
+  "baseline": {
+    "database": "tieba_data_lease_audit_test",
+    "postgres_version": "18.7",
+    "tables": {
+      "comment": {
+        "columns": [
+          "cid",
+          "create_time",
+          "text",
+          "contents",
+          "author_level",
+          "reply_to_id",
+          "scrape_time",
+          "pid",
+          "tid",
+          "fid",
+          "author_id"
+        ],
+        "primary_key": [
+          "cid",
+          "create_time"
+        ],
+        "row_count": 1085247,
+        "sha256": "3B34356E7446D8EADABB4227B59C0114F28A28C2727F62FECBD69D46B7607E58"
+      },
+      "forum": {
+        "columns": [
+          "fid",
+          "fname"
+        ],
+        "primary_key": [
+          "fid"
+        ],
+        "row_count": 1,
+        "sha256": "3213FA953B773E3CC891C2D8A87C1F17F491DE0BAAD9FE8AFF8B3C1A19676E78"
+      },
+      "pending_comment_scan": {
+        "columns": [
+          "tid",
+          "pid",
+          "fid",
+          "fname",
+          "backfill",
+          "task_kind",
+          "created_at"
+        ],
+        "primary_key": [
+          "tid",
+          "pid"
+        ],
+        "row_count": 142135,
+        "sha256": "F45AA3D189C1E8D8789577A5D5501424D0B38C0B403B1E90A1AEA926C880DB0D"
+      },
+      "pending_thread_scan": {
+        "columns": [
+          "tid",
+          "fid",
+          "fname",
+          "backfill",
+          "created_at"
+        ],
+        "primary_key": [
+          "tid"
+        ],
+        "row_count": 95,
+        "sha256": "741B23AED12B8CBCFF0CFF61843EC197FCD67B30C87D3D1937CCACB7DB6B2A7C"
+      },
+      "post": {
+        "columns": [
+          "pid",
+          "create_time",
+          "text",
+          "contents",
+          "floor",
+          "reply_num",
+          "author_level",
+          "scrape_time",
+          "tid",
+          "fid",
+          "author_id"
+        ],
+        "primary_key": [
+          "pid",
+          "create_time"
+        ],
+        "row_count": 811288,
+        "sha256": "80FFC056DD2F6E42C48205F7B2EBAEDE388F42AEFCCBF9195B997EBFB1948204"
+      },
+      "research_checkpoint": {
+        "columns": [
+          "run_id",
+          "task_key",
+          "page_number",
+          "task_type",
+          "scope_type",
+          "sort_mode",
+          "fid",
+          "fname",
+          "tid",
+          "parent_pid",
+          "parent_kind",
+          "is_good",
+          "status",
+          "scope_status",
+          "attempts",
+          "has_more",
+          "next_page",
+          "total_pages",
+          "reported_count",
+          "reported_count_missing_reason",
+          "page_item_count",
+          "continuation_json",
+          "error_type",
+          "error_code",
+          "reason",
+          "last_checked"
+        ],
+        "primary_key": [
+          "run_id",
+          "task_key",
+          "page_number"
+        ],
+        "row_count": 901131,
+        "sha256": "AA6B1B09454ADAD2B1020C44ED5BD3FB15C7E9A3C5814258DFD6D7C7EEE51222"
+      },
+      "research_comment": {
+        "columns": [
+          "cid",
+          "tid",
+          "parent_post_pid",
+          "parent_post_author_user_id",
+          "fid",
+          "fname",
+          "floor",
+          "create_time",
+          "create_time_raw",
+          "scraped_at",
+          "text",
+          "contents_raw",
+          "author_user_id",
+          "author_user_name",
+          "author_nickname",
+          "author_portrait",
+          "author_tieba_uid",
+          "forum_level",
+          "global_growth_level",
+          "global_growth_icon_url",
+          "is_bawu",
+          "author_icons",
+          "forum_level_name",
+          "role_type",
+          "role_name",
+          "role_badge_id",
+          "role_badge_url",
+          "ip_location_text",
+          "ip_location_source",
+          "ip_location_observed_at",
+          "reply_to_user_id",
+          "reply_to_display_name",
+          "reply_to_id_raw",
+          "reply_target_source",
+          "reply_target_confidence",
+          "reply_resolution_note",
+          "agree_count",
+          "disagree_count",
+          "is_thread_author",
+          "field_sources_json",
+          "source_api",
+          "observed_at",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "cid"
+        ],
+        "row_count": 679325,
+        "sha256": "5B7A02D34F1F773A9AABE355EBE151EC75F708A1FE789504FBD8A8F6325EC193"
+      },
+      "research_content_observation": {
+        "columns": [
+          "owner_type",
+          "owner_id",
+          "tid",
+          "source_api",
+          "observed_at"
+        ],
+        "primary_key": [
+          "owner_type",
+          "owner_id"
+        ],
+        "row_count": 1586166,
+        "sha256": "A04EB16D24D9813F6C6B872783F63669D154E9074E875D27D0E29CD49B6E8E73"
+      },
+      "research_field_observation": {
+        "columns": [
+          "observation_id",
+          "observation_key",
+          "task_key",
+          "run_id",
+          "target_type",
+          "target_id",
+          "tid",
+          "pid",
+          "cid",
+          "parent_post_pid",
+          "author_user_id",
+          "fid",
+          "field_name",
+          "raw_value_json",
+          "normalized_value_json",
+          "source_url",
+          "source_path",
+          "source_kind",
+          "observed_at",
+          "temporal_scope",
+          "parser_version",
+          "identity_evidence_json",
+          "validation_status",
+          "applied_status",
+          "missing_reason",
+          "created_at",
+          "applied_at"
+        ],
+        "primary_key": [
+          "observation_id"
+        ],
+        "row_count": 5027984,
+        "sha256": "A4509571A880B96BDA3087DC0E345A3742928C0B288423AF09F88EB432DEE319"
+      },
+      "research_media_asset": {
+        "columns": [
+          "owner_type",
+          "owner_id",
+          "position",
+          "tid",
+          "media_type",
+          "media_id",
+          "media_hash",
+          "src_url",
+          "original_url",
+          "cover_url",
+          "source_url",
+          "width",
+          "height",
+          "duration",
+          "api_fragment_type",
+          "raw_fragment_json",
+          "source_api",
+          "observed_at",
+          "missing_reason"
+        ],
+        "primary_key": [
+          "owner_type",
+          "owner_id",
+          "position"
+        ],
+        "row_count": 231726,
+        "sha256": "255DBE55649901D7B98456C4925C52BC15BD9167A11BA4B1E74DA83CB3AAF688"
+      },
+      "research_post": {
+        "columns": [
+          "pid",
+          "tid",
+          "fid",
+          "fname",
+          "floor",
+          "create_time",
+          "create_time_raw",
+          "scraped_at",
+          "text",
+          "sign",
+          "contents_raw",
+          "author_user_id",
+          "author_user_name",
+          "author_nickname",
+          "author_portrait",
+          "author_tieba_uid",
+          "thread_author_user_id",
+          "forum_level",
+          "global_growth_level",
+          "global_growth_icon_url",
+          "is_bawu",
+          "author_icons",
+          "forum_level_name",
+          "role_type",
+          "role_name",
+          "role_badge_id",
+          "role_badge_url",
+          "ip_location_text",
+          "ip_location_source",
+          "ip_location_observed_at",
+          "agree_count",
+          "disagree_count",
+          "subreply_count_reported",
+          "is_thread_author",
+          "field_sources_json",
+          "source_api",
+          "observed_at",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "pid"
+        ],
+        "row_count": 811288,
+        "sha256": "E0B289F5BE975840FFE7A055CC49ECE4E75588B3F6CE08863595CE2B3B5BB20F"
+      },
+      "research_run": {
+        "columns": [
+          "run_id",
+          "mode",
+          "scope_key",
+          "forums_json",
+          "status",
+          "reason",
+          "started_at",
+          "last_checked"
+        ],
+        "primary_key": [
+          "run_id"
+        ],
+        "row_count": 4,
+        "sha256": "719F34CA508B919F9CA1703F399D0D4FCA46C673A4E78FBB215F87F32FDA2660"
+      },
+      "research_task_scope": {
+        "columns": [
+          "run_id",
+          "logical_task_key",
+          "generation",
+          "task_type",
+          "scope_type",
+          "fid",
+          "fname",
+          "tid",
+          "parent_pid",
+          "parent_kind",
+          "is_good",
+          "backfill",
+          "rn",
+          "parent_logical_task_key",
+          "parent_generation",
+          "status",
+          "reason",
+          "last_checked"
+        ],
+        "primary_key": [
+          "run_id",
+          "logical_task_key"
+        ],
+        "row_count": 1007170,
+        "sha256": "8D80933372B9BB3165E784875C7C8BCBF090A904DF7F222395B69068EC491B2F"
+      },
+      "research_thread": {
+        "columns": [
+          "tid",
+          "first_pid",
+          "fid",
+          "fname",
+          "title",
+          "body_text",
+          "contents_raw",
+          "create_time",
+          "create_time_raw",
+          "last_time",
+          "last_time_raw",
+          "author_user_id",
+          "author_user_name",
+          "author_nickname",
+          "author_portrait",
+          "author_tieba_uid",
+          "forum_level",
+          "global_growth_level",
+          "global_growth_icon_url",
+          "is_bawu",
+          "author_icons",
+          "forum_level_name",
+          "role_type",
+          "role_name",
+          "role_badge_id",
+          "role_badge_url",
+          "ip_location_text",
+          "ip_location_source",
+          "ip_location_observed_at",
+          "reply_count",
+          "agree_count",
+          "disagree_count",
+          "collect_count",
+          "view_count",
+          "share_count",
+          "thread_type",
+          "is_top",
+          "is_good",
+          "is_livepost",
+          "is_hide",
+          "is_share",
+          "is_help",
+          "scraped_at",
+          "field_sources_json",
+          "source_api",
+          "observed_at",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "tid"
+        ],
+        "row_count": 95633,
+        "sha256": "BC909D1195D7108E1A024B4094A10DAE3FAD5E5E30917005CEB1A724C2DB2BEB"
+      },
+      "research_user": {
+        "columns": [
+          "user_id",
+          "user_name",
+          "nickname",
+          "portrait",
+          "tieba_uid",
+          "global_growth_level",
+          "first_observed_at",
+          "last_observed_at",
+          "source_api",
+          "observed_at",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "user_id"
+        ],
+        "row_count": 141711,
+        "sha256": "5468439747CF1AF697293A1BC081AAAEB90579410B1C06EF6C2C3E21D2325350"
+      },
+      "research_user_forum_snapshot": {
+        "columns": [
+          "user_id",
+          "fid",
+          "source_api",
+          "observed_at",
+          "response_user_id",
+          "fname",
+          "portrait",
+          "display_name",
+          "forum_level",
+          "global_growth_level",
+          "forum_level_name",
+          "is_bawu",
+          "role_name",
+          "role_type",
+          "icons",
+          "ip_location_text",
+          "ip_location_source",
+          "status",
+          "tieba_uid",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "user_id",
+          "fid",
+          "source_api",
+          "observed_at"
+        ],
+        "row_count": 1172603,
+        "sha256": "7DED3675868928823274A55023C87B20D948E16C1A109EB5C1157E01CA2054BA"
+      },
+      "research_web_enrichment_attempt": {
+        "columns": [
+          "task_key",
+          "lease_generation",
+          "started_at",
+          "finished_at",
+          "status",
+          "diagnostics_json",
+          "error_type",
+          "reason_code"
+        ],
+        "primary_key": [
+          "task_key",
+          "lease_generation"
+        ],
+        "row_count": 266665,
+        "sha256": "390CF6CAD27EF99B2A6E4A5C81AB01A8F151D043879F9F77A7796A8D54748955"
+      },
+      "research_web_enrichment_failure": {
+        "columns": [
+          "failure_id",
+          "task_key",
+          "lease_generation",
+          "status",
+          "reason_code",
+          "occurred_at",
+          "identity_evidence_json"
+        ],
+        "primary_key": [
+          "failure_id"
+        ],
+        "row_count": 115301,
+        "sha256": "96B5AB343E6882F6FCA2BF8F12625C15217AD873ABEEC7C9582893E0A24E28FC"
+      },
+      "research_web_enrichment_task": {
+        "columns": [
+          "task_key",
+          "run_id",
+          "target_type",
+          "target_id",
+          "tid",
+          "pid",
+          "cid",
+          "parent_post_pid",
+          "author_user_id",
+          "author_portrait",
+          "fid",
+          "requested_fields_json",
+          "field_statuses_json",
+          "target_observed_at",
+          "scope_generation",
+          "parent_scope_generation",
+          "priority",
+          "status",
+          "attempts",
+          "max_attempts",
+          "last_error_type",
+          "last_error",
+          "next_retry_at",
+          "lease_token",
+          "lease_owner",
+          "lease_until",
+          "leased_at",
+          "lease_generation",
+          "last_diagnostics_json",
+          "identity_verified",
+          "identity_reason",
+          "created_at",
+          "updated_at",
+          "completed_at"
+        ],
+        "primary_key": [
+          "task_key"
+        ],
+        "row_count": 925984,
+        "sha256": "03D8009BEC1D9C0079A4A23753E979AA711B656A0EA1E04A5131BB4E3919B57D"
+      },
+      "thread": {
+        "columns": [
+          "tid",
+          "create_time",
+          "title",
+          "text",
+          "contents",
+          "last_time",
+          "reply_num",
+          "author_level",
+          "scrape_time",
+          "fid",
+          "author_id"
+        ],
+        "primary_key": [
+          "tid",
+          "create_time"
+        ],
+        "row_count": 95633,
+        "sha256": "DC76D4F0C74BD677BBF6E071249A4C71B3D03C21FDDFA6B3BBB9E0EB913A5159"
+      },
+      "user": {
+        "columns": [
+          "user_id",
+          "portrait",
+          "user_name",
+          "nick_name"
+        ],
+        "primary_key": [
+          "user_id"
+        ],
+        "row_count": 146649,
+        "sha256": "4C1B8E1352F1EBCE0CCE9D4F8DCA62A59476B01EE42E3B70E3FD40DA0754C102"
+      }
+    },
+    "transaction_read_only": "on"
+  },
+  "baseline_source": "full snapshot restored to a read-only audit database",
+  "candidate": {
+    "database": "tieba_data_lease_test",
+    "postgres_version": "18.7",
+    "tables": {
+      "comment": {
+        "columns": [
+          "cid",
+          "create_time",
+          "text",
+          "contents",
+          "author_level",
+          "reply_to_id",
+          "scrape_time",
+          "pid",
+          "tid",
+          "fid",
+          "author_id"
+        ],
+        "primary_key": [
+          "cid",
+          "create_time"
+        ],
+        "row_count": 1085247,
+        "sha256": "3B34356E7446D8EADABB4227B59C0114F28A28C2727F62FECBD69D46B7607E58"
+      },
+      "forum": {
+        "columns": [
+          "fid",
+          "fname"
+        ],
+        "primary_key": [
+          "fid"
+        ],
+        "row_count": 1,
+        "sha256": "3213FA953B773E3CC891C2D8A87C1F17F491DE0BAAD9FE8AFF8B3C1A19676E78"
+      },
+      "pending_comment_scan": {
+        "columns": [
+          "tid",
+          "pid",
+          "fid",
+          "fname",
+          "backfill",
+          "task_kind",
+          "created_at"
+        ],
+        "primary_key": [
+          "tid",
+          "pid"
+        ],
+        "row_count": 142135,
+        "sha256": "F45AA3D189C1E8D8789577A5D5501424D0B38C0B403B1E90A1AEA926C880DB0D"
+      },
+      "pending_thread_scan": {
+        "columns": [
+          "tid",
+          "fid",
+          "fname",
+          "backfill",
+          "created_at"
+        ],
+        "primary_key": [
+          "tid"
+        ],
+        "row_count": 95,
+        "sha256": "741B23AED12B8CBCFF0CFF61843EC197FCD67B30C87D3D1937CCACB7DB6B2A7C"
+      },
+      "post": {
+        "columns": [
+          "pid",
+          "create_time",
+          "text",
+          "contents",
+          "floor",
+          "reply_num",
+          "author_level",
+          "scrape_time",
+          "tid",
+          "fid",
+          "author_id"
+        ],
+        "primary_key": [
+          "pid",
+          "create_time"
+        ],
+        "row_count": 811288,
+        "sha256": "80FFC056DD2F6E42C48205F7B2EBAEDE388F42AEFCCBF9195B997EBFB1948204"
+      },
+      "research_checkpoint": {
+        "columns": [
+          "run_id",
+          "task_key",
+          "page_number",
+          "task_type",
+          "scope_type",
+          "sort_mode",
+          "fid",
+          "fname",
+          "tid",
+          "parent_pid",
+          "parent_kind",
+          "is_good",
+          "status",
+          "scope_status",
+          "attempts",
+          "has_more",
+          "next_page",
+          "total_pages",
+          "reported_count",
+          "reported_count_missing_reason",
+          "page_item_count",
+          "continuation_json",
+          "error_type",
+          "error_code",
+          "reason",
+          "last_checked"
+        ],
+        "primary_key": [
+          "run_id",
+          "task_key",
+          "page_number"
+        ],
+        "row_count": 901131,
+        "sha256": "AA6B1B09454ADAD2B1020C44ED5BD3FB15C7E9A3C5814258DFD6D7C7EEE51222"
+      },
+      "research_comment": {
+        "columns": [
+          "cid",
+          "tid",
+          "parent_post_pid",
+          "parent_post_author_user_id",
+          "fid",
+          "fname",
+          "floor",
+          "create_time",
+          "create_time_raw",
+          "scraped_at",
+          "text",
+          "contents_raw",
+          "author_user_id",
+          "author_user_name",
+          "author_nickname",
+          "author_portrait",
+          "author_tieba_uid",
+          "forum_level",
+          "global_growth_level",
+          "global_growth_icon_url",
+          "is_bawu",
+          "author_icons",
+          "forum_level_name",
+          "role_type",
+          "role_name",
+          "role_badge_id",
+          "role_badge_url",
+          "ip_location_text",
+          "ip_location_source",
+          "ip_location_observed_at",
+          "reply_to_user_id",
+          "reply_to_display_name",
+          "reply_to_id_raw",
+          "reply_target_source",
+          "reply_target_confidence",
+          "reply_resolution_note",
+          "agree_count",
+          "disagree_count",
+          "is_thread_author",
+          "field_sources_json",
+          "source_api",
+          "observed_at",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "cid"
+        ],
+        "row_count": 679325,
+        "sha256": "5B7A02D34F1F773A9AABE355EBE151EC75F708A1FE789504FBD8A8F6325EC193"
+      },
+      "research_content_observation": {
+        "columns": [
+          "owner_type",
+          "owner_id",
+          "tid",
+          "source_api",
+          "observed_at"
+        ],
+        "primary_key": [
+          "owner_type",
+          "owner_id"
+        ],
+        "row_count": 1586166,
+        "sha256": "A04EB16D24D9813F6C6B872783F63669D154E9074E875D27D0E29CD49B6E8E73"
+      },
+      "research_field_observation": {
+        "columns": [
+          "observation_id",
+          "observation_key",
+          "task_key",
+          "run_id",
+          "target_type",
+          "target_id",
+          "tid",
+          "pid",
+          "cid",
+          "parent_post_pid",
+          "author_user_id",
+          "fid",
+          "field_name",
+          "raw_value_json",
+          "normalized_value_json",
+          "source_url",
+          "source_path",
+          "source_kind",
+          "observed_at",
+          "temporal_scope",
+          "parser_version",
+          "identity_evidence_json",
+          "validation_status",
+          "applied_status",
+          "missing_reason",
+          "created_at",
+          "applied_at"
+        ],
+        "primary_key": [
+          "observation_id"
+        ],
+        "row_count": 5027984,
+        "sha256": "A4509571A880B96BDA3087DC0E345A3742928C0B288423AF09F88EB432DEE319"
+      },
+      "research_media_asset": {
+        "columns": [
+          "owner_type",
+          "owner_id",
+          "position",
+          "tid",
+          "media_type",
+          "media_id",
+          "media_hash",
+          "src_url",
+          "original_url",
+          "cover_url",
+          "source_url",
+          "width",
+          "height",
+          "duration",
+          "api_fragment_type",
+          "raw_fragment_json",
+          "source_api",
+          "observed_at",
+          "missing_reason"
+        ],
+        "primary_key": [
+          "owner_type",
+          "owner_id",
+          "position"
+        ],
+        "row_count": 231726,
+        "sha256": "255DBE55649901D7B98456C4925C52BC15BD9167A11BA4B1E74DA83CB3AAF688"
+      },
+      "research_post": {
+        "columns": [
+          "pid",
+          "tid",
+          "fid",
+          "fname",
+          "floor",
+          "create_time",
+          "create_time_raw",
+          "scraped_at",
+          "text",
+          "sign",
+          "contents_raw",
+          "author_user_id",
+          "author_user_name",
+          "author_nickname",
+          "author_portrait",
+          "author_tieba_uid",
+          "thread_author_user_id",
+          "forum_level",
+          "global_growth_level",
+          "global_growth_icon_url",
+          "is_bawu",
+          "author_icons",
+          "forum_level_name",
+          "role_type",
+          "role_name",
+          "role_badge_id",
+          "role_badge_url",
+          "ip_location_text",
+          "ip_location_source",
+          "ip_location_observed_at",
+          "agree_count",
+          "disagree_count",
+          "subreply_count_reported",
+          "is_thread_author",
+          "field_sources_json",
+          "source_api",
+          "observed_at",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "pid"
+        ],
+        "row_count": 811288,
+        "sha256": "E0B289F5BE975840FFE7A055CC49ECE4E75588B3F6CE08863595CE2B3B5BB20F"
+      },
+      "research_run": {
+        "columns": [
+          "run_id",
+          "mode",
+          "scope_key",
+          "forums_json",
+          "status",
+          "reason",
+          "started_at",
+          "last_checked"
+        ],
+        "primary_key": [
+          "run_id"
+        ],
+        "row_count": 4,
+        "sha256": "719F34CA508B919F9CA1703F399D0D4FCA46C673A4E78FBB215F87F32FDA2660"
+      },
+      "research_task_scope": {
+        "columns": [
+          "run_id",
+          "logical_task_key",
+          "generation",
+          "task_type",
+          "scope_type",
+          "fid",
+          "fname",
+          "tid",
+          "parent_pid",
+          "parent_kind",
+          "is_good",
+          "backfill",
+          "rn",
+          "parent_logical_task_key",
+          "parent_generation",
+          "status",
+          "reason",
+          "last_checked"
+        ],
+        "primary_key": [
+          "run_id",
+          "logical_task_key"
+        ],
+        "row_count": 1007170,
+        "sha256": "8D80933372B9BB3165E784875C7C8BCBF090A904DF7F222395B69068EC491B2F"
+      },
+      "research_thread": {
+        "columns": [
+          "tid",
+          "first_pid",
+          "fid",
+          "fname",
+          "title",
+          "body_text",
+          "contents_raw",
+          "create_time",
+          "create_time_raw",
+          "last_time",
+          "last_time_raw",
+          "author_user_id",
+          "author_user_name",
+          "author_nickname",
+          "author_portrait",
+          "author_tieba_uid",
+          "forum_level",
+          "global_growth_level",
+          "global_growth_icon_url",
+          "is_bawu",
+          "author_icons",
+          "forum_level_name",
+          "role_type",
+          "role_name",
+          "role_badge_id",
+          "role_badge_url",
+          "ip_location_text",
+          "ip_location_source",
+          "ip_location_observed_at",
+          "reply_count",
+          "agree_count",
+          "disagree_count",
+          "collect_count",
+          "view_count",
+          "share_count",
+          "thread_type",
+          "is_top",
+          "is_good",
+          "is_livepost",
+          "is_hide",
+          "is_share",
+          "is_help",
+          "scraped_at",
+          "field_sources_json",
+          "source_api",
+          "observed_at",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "tid"
+        ],
+        "row_count": 95633,
+        "sha256": "BC909D1195D7108E1A024B4094A10DAE3FAD5E5E30917005CEB1A724C2DB2BEB"
+      },
+      "research_user": {
+        "columns": [
+          "user_id",
+          "user_name",
+          "nickname",
+          "portrait",
+          "tieba_uid",
+          "global_growth_level",
+          "first_observed_at",
+          "last_observed_at",
+          "source_api",
+          "observed_at",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "user_id"
+        ],
+        "row_count": 141711,
+        "sha256": "5468439747CF1AF697293A1BC081AAAEB90579410B1C06EF6C2C3E21D2325350"
+      },
+      "research_user_forum_snapshot": {
+        "columns": [
+          "user_id",
+          "fid",
+          "source_api",
+          "observed_at",
+          "response_user_id",
+          "fname",
+          "portrait",
+          "display_name",
+          "forum_level",
+          "global_growth_level",
+          "forum_level_name",
+          "is_bawu",
+          "role_name",
+          "role_type",
+          "icons",
+          "ip_location_text",
+          "ip_location_source",
+          "status",
+          "tieba_uid",
+          "source_payload_json",
+          "missing_reasons_json"
+        ],
+        "primary_key": [
+          "user_id",
+          "fid",
+          "source_api",
+          "observed_at"
+        ],
+        "row_count": 1172603,
+        "sha256": "7DED3675868928823274A55023C87B20D948E16C1A109EB5C1157E01CA2054BA"
+      },
+      "research_web_enrichment_attempt": {
+        "columns": [
+          "task_key",
+          "lease_generation",
+          "started_at",
+          "finished_at",
+          "status",
+          "diagnostics_json",
+          "error_type",
+          "reason_code"
+        ],
+        "primary_key": [
+          "task_key",
+          "lease_generation"
+        ],
+        "row_count": 266665,
+        "sha256": "390CF6CAD27EF99B2A6E4A5C81AB01A8F151D043879F9F77A7796A8D54748955"
+      },
+      "research_web_enrichment_failure": {
+        "columns": [
+          "failure_id",
+          "task_key",
+          "lease_generation",
+          "status",
+          "reason_code",
+          "occurred_at",
+          "identity_evidence_json"
+        ],
+        "primary_key": [
+          "failure_id"
+        ],
+        "row_count": 115301,
+        "sha256": "96B5AB343E6882F6FCA2BF8F12625C15217AD873ABEEC7C9582893E0A24E28FC"
+      },
+      "research_web_enrichment_task": {
+        "columns": [
+          "task_key",
+          "run_id",
+          "target_type",
+          "target_id",
+          "tid",
+          "pid",
+          "cid",
+          "parent_post_pid",
+          "author_user_id",
+          "author_portrait",
+          "fid",
+          "requested_fields_json",
+          "field_statuses_json",
+          "target_observed_at",
+          "scope_generation",
+          "parent_scope_generation",
+          "priority",
+          "status",
+          "attempts",
+          "max_attempts",
+          "last_error_type",
+          "last_error",
+          "next_retry_at",
+          "lease_token",
+          "lease_owner",
+          "lease_until",
+          "leased_at",
+          "lease_generation",
+          "last_diagnostics_json",
+          "identity_verified",
+          "identity_reason",
+          "created_at",
+          "updated_at",
+          "completed_at"
+        ],
+        "primary_key": [
+          "task_key"
+        ],
+        "row_count": 925984,
+        "sha256": "03D8009BEC1D9C0079A4A23753E979AA711B656A0EA1E04A5131BB4E3919B57D"
+      },
+      "thread": {
+        "columns": [
+          "tid",
+          "create_time",
+          "title",
+          "text",
+          "contents",
+          "last_time",
+          "reply_num",
+          "author_level",
+          "scrape_time",
+          "fid",
+          "author_id"
+        ],
+        "primary_key": [
+          "tid",
+          "create_time"
+        ],
+        "row_count": 95633,
+        "sha256": "DC76D4F0C74BD677BBF6E071249A4C71B3D03C21FDDFA6B3BBB9E0EB913A5159"
+      },
+      "user": {
+        "columns": [
+          "user_id",
+          "portrait",
+          "user_name",
+          "nick_name"
+        ],
+        "primary_key": [
+          "user_id"
+        ],
+        "row_count": 146649,
+        "sha256": "4C1B8E1352F1EBCE0CCE9D4F8DCA62A59476B01EE42E3B70E3FD40DA0754C102"
+      }
+    },
+    "transaction_read_only": "on"
+  },
+  "changed_tables": [],
+  "equal": true
+}
