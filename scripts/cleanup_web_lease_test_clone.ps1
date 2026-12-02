@@ -36,7 +36,7 @@ if (
 }
 
 $active = & $psql -h $hostAddress -p $port -U $role -d postgres -X -A -t -c `
-    "SELECT count(*) FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND datname IN ('tieba_data_lease_test','tieba_data_lease_audit_test')"
+    "SELECT count(*) FROM pg_stat_activity WHERE pid<>pg_backend_pid() AND backend_type<>'autovacuum worker' AND datname IN ('tieba_data_lease_test','tieba_data_lease_audit_test')"
 if ($LASTEXITCODE -ne 0 -or [int]$active.Trim() -ne 0) {
     throw 'Isolated clone still has active connections; finish validation before cleanup.'
 }

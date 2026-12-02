@@ -76,4 +76,6 @@ v2 默认排序索引在隔离 clone 上 `CONCURRENTLY` 建成并查到 valid/re
 
 每个验证 schema 在测试 teardown 时删除；共享隔离数据库中的业务数据不由 correctness tests 改写。基准调用绑定外层事务和 savepoint，样本后回滚并核验 task/attempt。独立 audit clone 从完整快照恢复，并验证默认及实际事务 `transaction_read_only=on`。基于 repeatable-read read-only 事务，将 audit clone 与带有本轮v2索引的 benchmark clone 的全部21个 `public` 基础表按主键排序后，对全部列作 row JSON SHA-256；两端总计各15,243,739行，21/21表 rowcount 与全列哈希相等，`changed_tables=[]`。证据在 [web-leasing-data-manifest-20261203.json](superpowers/evidence/web-leasing-data-manifest-20261203.json)，文件SHA-256=`C927731633E82CC48AA1B595C5BC78A755F98C8F4E8E062DEC8A91FAB8743ED7`。该manifest不涵盖sequence当前值、large objects或非 `public` schema；结论限于其明确覆盖范围。
 
+证据上传后，清理脚本只对核实为 `127.0.0.1:55432` 且 data directory 为本轮 `lease-test-data-20261202` 的 clone 执行 `pg_ctl stop -m fast -w`；停前无 client backend，只有 PostgreSQL autovacuum worker，停后 `pg_ctl status` 确认 server 已停止。随后只移除该 datadir、`.local/postgresql/lease-snapshot-20261202.dump` 与三份本轮 restore/test 日志。检查结果：端口55432不再接受连接，端口5432仍接受连接；没有向5432发送SQL或进程信号。原有 `.local/postgresql/data`、`data-initial-attempt`、`pgsql`、`postgresql.log` 和 PostgreSQL安装包均保留。清理逻辑在 `scripts/cleanup_web_lease_test_clone.ps1`。
+
 生产爬虫未停止、未重启；未修改生产任务、attempt、observation、scope、checkpoint 或内容表；未执行生产迁移、索引 DDL 或代码切换。06:58 左右的历史性能变化原因仍未知；租赁性能实验也不证明缺失字段已补齐或采集范围完整。

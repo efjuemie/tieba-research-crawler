@@ -283,6 +283,7 @@ async def test_priority_key_candidate_keeps_unknown_year_and_ip_only(research_db
 - [ ] 先观察15分钟，再连续60分钟；记录第10节指标及新增任务哨兵。生产哨兵只跟踪自然发生的真实入队及到期任务，不人工插任务或改时间；人工造数、强制过期和故障注入只在隔离副本。若任何数据合同失败立即正常停新进程、回退租赁代码/旧程序，再用同run原参数恢复。保留新增attempt和字段证据，不能把任务表恢复到旧备份。
 - [ ] 回退时已有新lease和token与旧实现兼容：等待正常完成或原lease到期，遵守attempt上限；不能清空全部lease强行重跑。新增索引可先留着；若有明确资源风险，经授权独立 `DROP INDEX CONCURRENTLY` 删除本次新索引，其他索引不动。
 - [x] 已将完整快照恢复到隔离、默认只读的 audit clone；21张 public 基础表共15,243,739行的 rowcount 和全列 row JSON SHA-256 与 lease-test clone 相同。该范围不代表PITR灾难恢复演练。
+- [x] evidence已推送到codex分支后，按精确datadir正常停止本轮55432 clone，只删除本轮snapshot/log和lease-test datadir；5432仍接受连接，原 `.local/postgresql/data`、`data-initial-attempt`、`pgsql`、`postgresql.log` 等保留。
 - [x] README 与验证报告已提交，写明性能未通过、生产未切换、数据完整性未被租赁实验证明；仍未知的06:58变化和未补字段不作过度归因。
 
 ## 10. 可判定的验收门槛
