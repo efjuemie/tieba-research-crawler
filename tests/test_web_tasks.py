@@ -2583,3 +2583,126 @@ async def test_reset_web_worker_failure_tasks_resets_only_worker_crash_tasks(res
     assert rows[2953].attempts == 1
     assert rows[2953].last_error == "target_post_missing_from_response"
     assert rows[2954].status == "completed"
+
+
+@pytest.mark.asyncio
+async def test_experimental_old_tid_membership_matches_original_six_tier_transaction(research_db):
+    engine, maker = research_db
+    BaseThread.__table__.create(engine, checkfirst=True)
+    old = datetime(2020, 1, 1, tzinfo=UTC)
+    recent = datetime(2024, 1, 1, tzinfo=UTC)
+    observed = datetime(2026, 1, 1, tzinfo=UTC)
+    now = datetime(2026, 2, 1, tzinfo=UTC)
+    cutoff = datetime(2022, 1, 1, tzinfo=UTC)
+    tiers = (
+        ("recent_comment", "comment", 4101, 1002, ["author_nickname"]),
+        ("recent_regular", "post", 2201, 1002, ["author_nickname"]),
+        ("recent_ip_only", "post", 2202, 1002, ["ip_location_text"]),
+        ("old_comment", "comment", 4102, 1001, ["author_nickname"]),
+        ("old_regular", "post", 2101, 1001, ["author_nickname"]),
+        ("old_ip_only", "post", 2102, 1001, ["ip_location_text"]),
+    )
+    run_ids = ("run-web-001", "run-web-002")
+    with Session(engine) as session, session.begin():
+        session.add(
+            ResearchRun(
+                run_id=run_ids[1],
+                mode="backfill",
+                scope_key="synthetic-experiment",
+                forums_json=[7654321],
+                status="completed",
+            )
+        )
+        for tid, create_time in ((1001, old), (1002, recent)):
+            session.add(
+                BaseThread(
+                    tid=tid,
+                    create_time=create_time,
+                    title="synthetic",
+                    text="synthetic",
+                    last_time=observed,
+                    reply_num=0,
+                    author_level=0,
+                    scrape_time=observed,
+                    fid=7654321,
+                    author_id=1,
+                )
+            )
+        for run_id in run_ids:
+            for tier_name, target_type, target_id, tid, fields in tiers:
+                session.add(
+                    ResearchWebEnrichmentTask(
+                        task_key=f"{run_id}:{tier_name}",
+                        run_id=run_id,
+                        target_type=target_type,
+                        target_id=target_id,
+                        tid=tid,
+                        pid=target_id if target_type == "post" else None,
+                        cid=target_id if target_type == "comment" else None,
+                        parent_post_pid=2101 if target_type == "comment" else None,
+                        fid=7654321,
+                        requested_fields_json=fields,
+                        field_statuses_json={},
+                        target_observed_at=observed,
+                        scope_generation=0,
+                        priority=1,
+                        status="pending_web",
+                        attempts=0,
+                        max_attempts=3,
+                        lease_generation=0,
+                        created_at=observed,
+                        updated_at=observed,
+                    )
+                )
+
+    original = await lease_web_enrichment_tasks(
+        maker,
+        run_ids[0],
+        "oracle-worker",
+        limit=6,
+        now=now,
+        priority_min_thread_create_time=cutoff,
+        prioritize_comments=True,
+    )
+    experimental = await web_tasks_mod.lease_web_enrichment_tasks_experimental_set_membership(
+        maker,
+        run_ids[1],
+        "experimental-worker",
+        limit=6,
+        now=now,
+        priority_min_thread_create_time=cutoff,
+        prioritize_comments=True,
+    )
+
+    def lease_contract(leases):
+        return [
+            (lease.target_type, lease.target_id, lease.tid, lease.requested_fields)
+            for lease in leases
+        ]
+
+    assert lease_contract(original) == lease_contract(experimental)
+    assert [lease[0] for lease in lease_contract(original)] == [
+        "comment",
+        "post",
+        "post",
+        "comment",
+        "post",
+        "post",
+    ]
+    with Session(engine) as session:
+        for run_id, worker_id in zip(run_ids, ("oracle-worker", "experimental-worker"), strict=True):
+            tasks = session.scalars(
+                select(ResearchWebEnrichmentTask).where(
+                    ResearchWebEnrichmentTask.run_id == run_id
+                )
+            ).all()
+            assert len(tasks) == 6
+            assert all(task.status == "running" and task.attempts == 1 for task in tasks)
+            assert all(task.lease_owner == worker_id for task in tasks)
+            attempts = session.scalars(
+                select(ResearchWebEnrichmentAttempt).where(
+                    ResearchWebEnrichmentAttempt.task_key.in_([task.task_key for task in tasks])
+                )
+            ).all()
+            assert len(attempts) == 6
+            assert all(attempt.status == "running" for attempt in attempts)

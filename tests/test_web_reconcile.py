@@ -1,11 +1,12 @@
 import asyncio
 import json
+import logging
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, event, select
 from sqlalchemy.orm import Session
 from tiebameow.models.orm import Base
 
@@ -739,6 +740,332 @@ async def test_live_web_worker_drains_after_api_done_and_uses_its_own_budget(rec
     assert {target.target_id for target in provider_targets} == {"2101", "2102"}
     assert len(provider_budgets) == 1
     assert provider_budgets[0] is not None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scenario", ["success", "failure", "preflight", "partial", "empty"])
+async def test_web_worker_timing_reports_bounded_stages_without_task_identifiers(
+    reconcile_db, caplog, scenario
+):
+    engine, maker = reconcile_db
+    if scenario == "preflight":
+        with Session(engine) as session, session.begin():
+            post = session.get(ResearchPost, 2101)
+            post.author_nickname = "API refreshed title"
+            post.observed_at = datetime(2026, 1, 2, tzinfo=UTC)
+    if scenario != "empty":
+        await enqueue_web_enrichment_tasks(
+            maker,
+            "run-reconcile-001",
+            ["author_nickname", "ip_location_text"] if scenario == "partial" else ["author_nickname"],
+            target_type="post",
+            target_ids=[2101],
+            tid=1001,
+        )
+
+    visited = []
+    stop_event = asyncio.Event()
+
+    class Provider:
+        async def collect(self, target):
+            visited.append(target.target_id)
+            if scenario == "failure":
+                return SimpleNamespace(
+                    status="failed_retryable",
+                    reason="transport_reset",
+                    candidates=(),
+                    diagnostics={},
+                )
+            if scenario == "partial":
+                stop_event.set()
+            return SimpleNamespace(
+                status="ok",
+                candidates=(_candidate(target, "author_nickname", "web-title"),),
+                field_outcomes={},
+                diagnostics={},
+            )
+
+    caplog.set_level(logging.INFO, "src.research.web_fallback.timing")
+    statements = []
+
+    def capture_statement(_conn, _cursor, statement, _parameters, _context, _executemany):
+        statements.append(statement.lower())
+
+    event.listen(engine, "before_cursor_execute", capture_statement)
+    try:
+        result = await service.drain_pending_web_enrichment(
+            maker,
+            ("run-reconcile-001",),
+            provider=Provider(),
+            stop_event=stop_event,
+            wait_for_login=False,
+        )
+    finally:
+        event.remove(engine, "before_cursor_execute", capture_statement)
+
+    timing_records = [
+        record.getMessage().removeprefix("WEB worker timing ")
+        for record in caplog.records
+        if record.getMessage().startswith("WEB worker timing ")
+    ]
+    assert len(timing_records) == 1
+    timing = json.loads(timing_records[0])
+    assert timing["event"] == "web_worker_timing"
+    assert timing["sample_capacity"] == 256
+    assert timing["sample_count"] >= 1
+    assert timing["query_counts"]["candidate"] == timing["sample_count"]
+    assert timing["query_counts"]["exhaustion"] == timing["sample_count"]
+    task_selects = [
+        statement
+        for statement in statements
+        if statement.lstrip().startswith("select") and "research_web_enrichment_task" in statement
+    ]
+    candidate_selects = [
+        statement for statement in task_selects if " order by " in statement and " limit " in statement
+    ]
+    assert len(candidate_selects) == timing["query_counts"]["candidate"]
+    assert timing["query_counts"]["exhaustion"] == timing["sample_count"]
+    assert timing["stages_ms"]["lease_total"]["count"] == timing["sample_count"]
+    assert timing["stages_ms"]["work_cycle"]["count"] == timing["sample_count"]
+    expected_status = (
+        "completed"
+        if scenario in {"success", "preflight"}
+        else "partially_completed"
+        if scenario == "partial"
+        else "failed_retryable"
+        if scenario == "failure"
+        else "no_eligible_task"
+    )
+    expected_statuses = {expected_status: 1}
+    if scenario in {"success", "preflight"}:
+        expected_statuses["no_eligible_task"] = 1
+    assert timing["statuses"] == expected_statuses
+    assert "run-reconcile-001" not in timing_records[0]
+    assert "2101" not in timing_records[0]
+    if scenario == "success":
+        assert timing["stages_ms"]["collect"]["count"] == 1
+        assert timing["stages_ms"]["reconcile"]["count"] == 1
+    elif scenario == "failure":
+        assert timing["stages_ms"]["collect"]["count"] == 1
+        assert timing["stages_ms"]["fail"]["count"] == 1
+    elif scenario == "preflight":
+        assert timing["events"]["preflight_skip"] == 1
+        assert timing["preflight_skip_reasons"] == {"already_satisfied": 1}
+        assert timing["stages_ms"]["preflight"]["count"] == 1
+        assert timing["stages_ms"].get("collect", {}).get("count", 0) == 0
+        assert visited == []
+    elif scenario == "partial":
+        assert result.partial_count == 1
+        assert timing["stages_ms"]["enqueue_remaining"]["count"] == 1
+    else:
+        assert visited == []
+        assert result.completed_count == 0
+
+
+@pytest.mark.asyncio
+async def test_live_web_worker_records_live_cycle_and_nested_drain_in_one_summary(
+    reconcile_db, caplog
+):
+    _engine, maker = reconcile_db
+    await enqueue_web_enrichment_tasks(
+        maker,
+        "run-reconcile-001",
+        ["author_nickname"],
+        target_type="post",
+        target_ids=[2101],
+        tid=1001,
+    )
+    api_done_event = asyncio.Event()
+
+    class Provider:
+        async def collect(self, target):
+            api_done_event.set()
+            return SimpleNamespace(
+                status="ok",
+                candidates=(_candidate(target, "author_nickname", "web-title"),),
+                field_outcomes={},
+                diagnostics={},
+            )
+
+    caplog.set_level(logging.INFO, "src.research.web_fallback.timing")
+    result = await service.run_live_web_fallback_worker(
+        maker,
+        lambda: ("run-reconcile-001",),
+        stop_event=asyncio.Event(),
+        api_done_event=api_done_event,
+        browser_profile="synthetic-profile",
+        browser_config=SimpleNamespace(rps=0.2),
+        provider_factory=lambda **_kwargs: Provider(),
+        headed=False,
+        wait_for_login=False,
+    )
+
+    timing_records = [
+        record.getMessage().removeprefix("WEB worker timing ")
+        for record in caplog.records
+        if record.getMessage().startswith("WEB worker timing ")
+    ]
+    assert len(timing_records) == 1
+    timing = json.loads(timing_records[0])
+    assert timing["sample_count"] == 2
+    assert timing["query_counts"]["candidate"] == 2
+    assert timing["stages_ms"]["collect"]["count"] == 1
+    assert timing["statuses"] == {"completed": 1, "no_eligible_task": 1}
+    assert result.completed_count == 1
+    assert result.unresolved_count == 0
+    assert "run-reconcile-001" not in timing_records[0]
+    assert "2101" not in timing_records[0]
+
+
+@pytest.mark.asyncio
+async def test_web_worker_timing_preserves_cancellation_and_records_interrupted_stage(
+    reconcile_db, caplog
+):
+    engine, maker = reconcile_db
+    summary = await enqueue_web_enrichment_tasks(
+        maker,
+        "run-reconcile-001",
+        ["author_nickname"],
+        target_type="post",
+        target_ids=[2101],
+        tid=1001,
+    )
+    task_key = summary.task_keys[0]
+    collecting = asyncio.Event()
+
+    class Provider:
+        async def collect(self, _target):
+            collecting.set()
+            await asyncio.Event().wait()
+
+    caplog.set_level(logging.INFO, "src.research.web_fallback.timing")
+    worker = asyncio.create_task(
+        service.drain_pending_web_enrichment(
+            maker,
+            ("run-reconcile-001",),
+            provider=Provider(),
+            wait_for_login=False,
+        )
+    )
+    await asyncio.wait_for(collecting.wait(), timeout=2)
+    worker.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await worker
+
+    timing_records = [
+        record.getMessage().removeprefix("WEB worker timing ")
+        for record in caplog.records
+        if record.getMessage().startswith("WEB worker timing ")
+    ]
+    assert len(timing_records) == 1
+    timing = json.loads(timing_records[0])
+    assert timing["statuses"] == {"cancelled": 1}
+    assert timing["stages_ms"]["collect"]["count"] == 1
+    assert timing["stages_ms"]["work_cycle"]["count"] == 1
+    with Session(engine) as session:
+        task = session.get(ResearchWebEnrichmentTask, task_key)
+        assert task.status == "running"
+        attempt = session.get(ResearchWebEnrichmentAttempt, (task_key, 1))
+        assert attempt.status == "running"
+
+
+@pytest.mark.asyncio
+async def test_web_worker_timing_logging_failure_does_not_mask_result_or_leak_context(
+    reconcile_db, monkeypatch
+):
+    from src.research.web_fallback import timing
+
+    _engine, maker = reconcile_db
+    monkeypatch.setattr(
+        timing._logger,
+        "info",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("synthetic logger failure")),
+    )
+    result = await service.drain_pending_web_enrichment(
+        maker,
+        ("run-reconcile-001",),
+        provider=SimpleNamespace(),
+        wait_for_login=False,
+    )
+    assert result.stopped_reason == "queue_drained"
+    assert timing.current_web_worker_timing() is None
+
+
+@pytest.mark.asyncio
+async def test_web_worker_timing_adds_no_sql_on_empty_queue(reconcile_db):
+    _engine, maker = reconcile_db
+    engine = maker.engine
+
+    async def count_worker_statements(worker):
+        statements = []
+
+        def capture_statement(_conn, _cursor, statement, _parameters, _context, _executemany):
+            statements.append(statement)
+
+        event.listen(engine, "before_cursor_execute", capture_statement)
+        try:
+            result = await worker(
+                maker,
+                ("run-reconcile-001",),
+                provider=SimpleNamespace(),
+                wait_for_login=False,
+            )
+        finally:
+            event.remove(engine, "before_cursor_execute", capture_statement)
+        return len(statements), result
+
+    measured_count, measured_result = await count_worker_statements(
+        service.drain_pending_web_enrichment
+    )
+    raw_count, raw_result = await count_worker_statements(
+        service.drain_pending_web_enrichment.__wrapped__
+    )
+    assert measured_count == raw_count
+    assert measured_result == raw_result
+
+
+@pytest.mark.asyncio
+async def test_web_worker_timing_records_lease_error_and_propagates_it(
+    reconcile_db, monkeypatch, caplog
+):
+    from src.research.web_fallback import timing
+
+    _engine, maker = reconcile_db
+
+    async def fail_lease(*_args, **_kwargs):
+        raise RuntimeError("synthetic lease failure")
+
+    monkeypatch.setattr(service, "_lease_one_web_task", fail_lease)
+    caplog.set_level(logging.INFO, "src.research.web_fallback.timing")
+    with pytest.raises(RuntimeError, match="synthetic lease failure"):
+        await service.drain_pending_web_enrichment(
+            maker,
+            ("run-reconcile-001",),
+            provider=SimpleNamespace(),
+            wait_for_login=False,
+        )
+
+    timing_records = [
+        record.getMessage().removeprefix("WEB worker timing ")
+        for record in caplog.records
+        if record.getMessage().startswith("WEB worker timing ")
+    ]
+    assert len(timing_records) == 1
+    metrics = json.loads(timing_records[0])
+    assert metrics["events"]["lease_error"] == 1
+    assert metrics["query_counts"]["candidate"] == 0
+    assert metrics["statuses"] == {"error": 1}
+    assert timing.current_web_worker_timing() is None
+
+
+def test_web_worker_timing_retains_only_256_cycles():
+    from src.research.web_fallback.timing import WebWorkerTiming
+
+    timing = WebWorkerTiming()
+    for _ in range(300):
+        timing.start_cycle()
+        timing.finish_cycle("completed")
+    assert len(timing.samples) == 256
 
 
 @pytest.mark.asyncio

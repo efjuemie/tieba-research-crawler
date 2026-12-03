@@ -107,6 +107,8 @@ uv run python main.py --mode backfill --resume --run-id YOUR_RUN_ID
 
 身份已核实且每个请求字段都有可靠结果的网页任务会进入 `completed`、`completed_with_absent_fields` 或明确的来源终态。`completed_with_absent_fields` 表示本次观察确认字段缺失或无法从页面判定，不会把缺失值写成实际数据；`not_tested` 和 `not_observed` 等未完成观察仍保留重试路径。恢复不会重置历史尝试次数。
 
+网页补采 worker 会以 `WEB worker timing` INFO 日志定期输出阶段耗时、候选/耗尽查询耗时和固定类别计数。统计只保留最近 256 个周期，每分钟或 worker 结束时汇总；日志不包含 run/task 标识，也不会为计时额外查询数据库。`lease_total` 已包含候选与耗尽查询及事务退出时间，重叠阶段不可相加。
+
 只排空已有 run 的详情待办，不继续发现主题：
 
 ```sh

@@ -1,0 +1,502 @@
+{
+  "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "now": "2026-12-03T17:02:23.364939+00:00",
+  "priority_min_thread_year": 2021,
+  "prioritize_comments": true,
+  "limit": 1,
+  "task_key_filter": null,
+  "pair_count": 5,
+  "strategies": [
+    "baseline",
+    "set-membership"
+  ],
+  "identities": {
+    "baseline": {
+      "database": "tieba_p0_lease_test",
+      "server_port": 55432,
+      "schema": "public",
+      "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+      "data_directory_matches": true
+    },
+    "set-membership": {
+      "database": "tieba_p0_lease_test",
+      "server_port": 55432,
+      "schema": "public",
+      "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+      "data_directory_matches": true
+    }
+  },
+  "index_state_by_strategy": {
+    "baseline": "source indexes only",
+    "set-membership": "source indexes only"
+  },
+  "run_counts_before": {
+    "tieba_p0_lease_test": {
+      "tasks": 947926,
+      "attempts": 237521
+    }
+  },
+  "run_counts_after": {
+    "tieba_p0_lease_test": {
+      "tasks": 947926,
+      "attempts": 237521
+    }
+  },
+  "run_counts_match": true,
+  "all_exact_rollback_checks_match": true,
+  "all_pair_selected_keys_match": true,
+  "summary_by_strategy": {
+    "baseline": {
+      "lease_total_ms": {
+        "sample_count": 5,
+        "p50": 3491.383,
+        "p95": 4029.0426,
+        "max": 4114.095
+      },
+      "candidate_ms": {
+        "sample_count": 5,
+        "p50": 3171.463,
+        "p95": 3415.46,
+        "max": 3443.724
+      },
+      "exhaustion_query_ms": {
+        "sample_count": 5,
+        "p50": 159.787,
+        "p95": 633.3492,
+        "max": 652.293
+      }
+    },
+    "set-membership": {
+      "lease_total_ms": {
+        "sample_count": 5,
+        "p50": 3327.559,
+        "p95": 3468.3388,
+        "max": 3501.493
+      },
+      "candidate_ms": {
+        "sample_count": 5,
+        "p50": 2726.311,
+        "p95": 2810.5638,
+        "max": 2829.286
+      },
+      "exhaustion_query_ms": {
+        "sample_count": 5,
+        "p50": 578.472,
+        "p95": 643.7324,
+        "max": 656.3
+      }
+    }
+  },
+  "samples": [
+    {
+      "sample_index": 1,
+      "strategy": "baseline",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 3302.404,
+      "exhaustion_query_ms": 154.558,
+      "write_ms": 16.304,
+      "other_sql_ms": 4.202,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3491.383,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 1,
+      "order_index": 1,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 2,
+      "strategy": "set-membership",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2618.315,
+      "exhaustion_query_ms": 171.289,
+      "write_ms": 8.117,
+      "other_sql_ms": 0.798,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 2806.884,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 1,
+      "order_index": 2,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 3,
+      "strategy": "set-membership",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2674.964,
+      "exhaustion_query_ms": 147.468,
+      "write_ms": 8.175,
+      "other_sql_ms": 1.124,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 2837.862,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 2,
+      "order_index": 1,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 4,
+      "strategy": "baseline",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 3143.747,
+      "exhaustion_query_ms": 145.382,
+      "write_ms": 6.938,
+      "other_sql_ms": 0.78,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3302.063,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 2,
+      "order_index": 2,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 5,
+      "strategy": "baseline",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 3171.463,
+      "exhaustion_query_ms": 159.787,
+      "write_ms": 7.6,
+      "other_sql_ms": 0.742,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3345.458,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 3,
+      "order_index": 1,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 6,
+      "strategy": "set-membership",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2829.286,
+      "exhaustion_query_ms": 656.3,
+      "write_ms": 9.357,
+      "other_sql_ms": 0.784,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3501.493,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 3,
+      "order_index": 2,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 7,
+      "strategy": "set-membership",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2735.675,
+      "exhaustion_query_ms": 578.472,
+      "write_ms": 8.217,
+      "other_sql_ms": 0.795,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3327.559,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 4,
+      "order_index": 1,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 8,
+      "strategy": "baseline",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 3117.986,
+      "exhaustion_query_ms": 557.574,
+      "write_ms": 8.383,
+      "other_sql_ms": 0.683,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3688.833,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 4,
+      "order_index": 2,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 9,
+      "strategy": "baseline",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 3443.724,
+      "exhaustion_query_ms": 652.293,
+      "write_ms": 13.554,
+      "other_sql_ms": 0.645,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 4114.095,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 5,
+      "order_index": 1,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    },
+    {
+      "sample_index": 10,
+      "strategy": "set-membership",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2726.311,
+      "exhaustion_query_ms": 593.462,
+      "write_ms": 8.752,
+      "other_sql_ms": 1.303,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3335.722,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      },
+      "pair_index": 5,
+      "order_index": 2,
+      "database": "tieba_p0_lease_test",
+      "index_state": "source indexes only"
+    }
+  ]
+}

@@ -1,0 +1,356 @@
+{
+  "identity": {
+    "database": "tieba_p0_index_lease_test",
+    "server_port": 55432,
+    "schema": "public",
+    "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+    "data_directory_matches": true
+  },
+  "stage": "gate-c-indexed-prepared-screen",
+  "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "now": "2026-12-03T17:02:23.364939+00:00",
+  "priority_min_thread_year": 2021,
+  "prioritize_comments": true,
+  "limit": 1,
+  "task_key_filter": null,
+  "index": {
+    "name": "ix_rwt_exhausted_sweep_p0",
+    "valid": true,
+    "ready": true,
+    "size_bytes": 8192,
+    "definition": "CREATE INDEX ix_rwt_exhausted_sweep_p0 ON public.research_web_enrichment_task USING btree (run_id, lease_until) WHERE ((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))"
+  },
+  "warmup_count": 6,
+  "warmup_exact_rollback_all": true,
+  "prepared_path": {
+    "captured_lease_exhaustion_query_count": 1,
+    "query_sql_sha256": "af5e60d8f564b52d22a86d5569264769cbac7bc47d9299f6eda37c82c7df53d5",
+    "prepared_statements": [
+      {
+        "statement_md5": "7a3ca18e6812acb106f0b086689763e2",
+        "generic_plans": 1,
+        "custom_plans": 0,
+        "has_exhaustion_predicate": true,
+        "has_lease_predicate": true
+      },
+      {
+        "statement_md5": "f61257c034e5e8e9a83acdd25a44c156",
+        "generic_plans": 1,
+        "custom_plans": 5,
+        "has_exhaustion_predicate": false,
+        "has_lease_predicate": true
+      }
+    ],
+    "normal_sqlalchemy_asyncpg_path": true
+  },
+  "parameterized_explain": {
+    "kind": "exhaustion",
+    "sql_sha256": "af5e60d8f564b52d22a86d5569264769cbac7bc47d9299f6eda37c82c7df53d5",
+    "plan": {
+      "Plan": {
+        "Node Type": "Bitmap Heap Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Relation Name": "research_web_enrichment_task",
+        "Alias": "research_web_enrichment_task",
+        "Startup Cost": 56.34,
+        "Total Cost": 87088.41,
+        "Plan Rows": 208838,
+        "Plan Width": 1273,
+        "Actual Startup Time": 0.006,
+        "Actual Total Time": 0.006,
+        "Actual Rows": 0.0,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Recheck Cond": "(((run_id)::text = '43f340ad-66c4-493f-91c7-fc5612b5b93f'::text) AND (attempts >= max_attempts) AND ((status)::text = ANY ('{pending_web,failed_retryable,running}'::text[])))",
+        "Rows Removed by Index Recheck": 0,
+        "Filter": "((lease_until IS NULL) OR (lease_until <= '2026-12-04 01:02:23.364939+08'::timestamp with time zone))",
+        "Rows Removed by Filter": 0,
+        "Exact Heap Blocks": 0,
+        "Lossy Heap Blocks": 0,
+        "Shared Hit Blocks": 2,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "WAL Records": 0,
+        "WAL FPI": 0,
+        "WAL Bytes": 0,
+        "WAL Buffers Full": 0,
+        "Plans": [
+          {
+            "Node Type": "Bitmap Index Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Index Name": "ix_rwt_exhausted_sweep_p0",
+            "Startup Cost": 0.0,
+            "Total Cost": 4.13,
+            "Plan Rows": 208838,
+            "Plan Width": 0,
+            "Actual Startup Time": 0.002,
+            "Actual Total Time": 0.002,
+            "Actual Rows": 0.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Index Cond": "((run_id)::text = '43f340ad-66c4-493f-91c7-fc5612b5b93f'::text)",
+            "Index Searches": 1,
+            "Shared Hit Blocks": 2,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "WAL Records": 0,
+            "WAL FPI": 0,
+            "WAL Bytes": 0,
+            "WAL Buffers Full": 0
+          }
+        ]
+      },
+      "Settings": {},
+      "Planning": {
+        "Shared Hit Blocks": 1,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Planning Time": 0.154,
+      "Triggers": [],
+      "Execution Time": 0.016
+    }
+  },
+  "counts_before": {
+    "tasks": 947926,
+    "attempts": 237521
+  },
+  "counts_after": {
+    "tasks": 947926,
+    "attempts": 237521
+  },
+  "counts_match": true,
+  "measured_sample_count": 5,
+  "all_exact_rollback_checks_match": true,
+  "summary": {
+    "lease_total_ms": {
+      "sample_count": 5,
+      "p50": 2991.521,
+      "p95": 3514.346,
+      "max": 3632.83
+    },
+    "candidate_ms": {
+      "sample_count": 5,
+      "p50": 2442.824,
+      "p95": 2798.8274,
+      "max": 2887.226
+    },
+    "exhaustion_query_ms": {
+      "sample_count": 5,
+      "p50": 552.538,
+      "p95": 700.2264,
+      "max": 730.023
+    }
+  },
+  "samples": [
+    {
+      "sample_index": 201,
+      "strategy": "index-on",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2406.513,
+      "exhaustion_query_ms": 552.538,
+      "write_ms": 7.869,
+      "other_sql_ms": 0.932,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 2971.776,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      }
+    },
+    {
+      "sample_index": 202,
+      "strategy": "index-on",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2445.233,
+      "exhaustion_query_ms": 581.04,
+      "write_ms": 9.237,
+      "other_sql_ms": 0.849,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3040.41,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      }
+    },
+    {
+      "sample_index": 203,
+      "strategy": "index-on",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2887.226,
+      "exhaustion_query_ms": 730.023,
+      "write_ms": 9.664,
+      "other_sql_ms": 1.139,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 3632.83,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      }
+    },
+    {
+      "sample_index": 204,
+      "strategy": "index-on",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2442.824,
+      "exhaustion_query_ms": 536.482,
+      "write_ms": 7.236,
+      "other_sql_ms": 1.119,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 2991.521,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      }
+    },
+    {
+      "sample_index": 205,
+      "strategy": "index-on",
+      "now": "2026-12-03T17:02:23.364939+00:00",
+      "priority_cutoff": "2021-01-01T00:00:00+08:00",
+      "limit": 1,
+      "task_key_filter_count": null,
+      "rows": 1,
+      "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+      "exhausted_key_count": 0,
+      "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "candidate_ms": 2421.918,
+      "exhaustion_query_ms": 540.65,
+      "write_ms": 7.652,
+      "other_sql_ms": 0.894,
+      "query_counts": {
+        "candidate": 3,
+        "exhaustion": 1,
+        "write": 2,
+        "other": 3,
+        "total": 9
+      },
+      "lease_total_ms": 2975.229,
+      "rollback": {
+        "exact_rows_match_before_snapshot": true,
+        "before": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        },
+        "after": {
+          "task_rows": 1,
+          "attempt_rows": 0,
+          "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+        }
+      }
+    }
+  ]
+}

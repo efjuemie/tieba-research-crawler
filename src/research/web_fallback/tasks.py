@@ -8,6 +8,8 @@ import json
 import operator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from functools import wraps
+from time import perf_counter
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
@@ -32,6 +34,8 @@ from src.research.models import (
     ResearchWebEnrichmentFailure,
     ResearchWebEnrichmentTask,
 )
+
+from .timing import current_web_worker_timing
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -1243,7 +1247,7 @@ def _positive_target_id(value: int) -> int:
     return value
 
 
-async def lease_web_enrichment_tasks(
+async def _lease_web_enrichment_tasks_impl(
     async_sessionmaker_: async_sessionmaker,
     run_id: str,
     worker_id: str,
@@ -1256,6 +1260,7 @@ async def lease_web_enrichment_tasks(
     priority_min_thread_create_time: datetime | None = None,
     prioritize_comments: bool = False,
     newest_first: bool = False,
+    _use_old_tid_membership: bool = False,
 ) -> list[WebEnrichmentTaskLease]:
     """Lease due tasks in a short transaction; caller performs HTTP after return."""
     if not worker_id or len(worker_id) > 128:
@@ -1267,6 +1272,14 @@ async def lease_web_enrichment_tasks(
     current_time = _now(now)
     lease_until = current_time + timedelta(seconds=lease_seconds)
     leases: list[WebEnrichmentTaskLease] = []
+    use_old_tid_membership = (
+        _use_old_tid_membership
+        and priority_min_thread_create_time is not None
+        and min_thread_create_time is None
+        and prioritize_comments
+        and not newest_first
+        and task_keys is None
+    )
     async with async_sessionmaker_() as session, session.begin():
         run = await session.get(ResearchRun, run_id)
         if run is None or run.status in {"cancelled", "canceled"}:
@@ -1303,16 +1316,26 @@ async def lease_web_enrichment_tasks(
                 ),
             )
         if priority_min_thread_create_time is not None and min_thread_create_time is None:
-            old_thread_exists = exists(
-                select(1).where(
-                    Thread.tid == ResearchWebEnrichmentTask.tid,
-                    Thread.create_time.is_not(None),
-                    Thread.create_time < priority_min_thread_create_time,
+            if use_old_tid_membership:
+                old_thread_exists = ResearchWebEnrichmentTask.tid.in_(
+                    select(Thread.tid).where(
+                        Thread.create_time.is_not(None),
+                        Thread.create_time < priority_min_thread_create_time,
+                    )
                 )
-            )
+            else:
+                old_thread_exists = exists(
+                    select(1).where(
+                        Thread.tid == ResearchWebEnrichmentTask.tid,
+                        Thread.create_time.is_not(None),
+                        Thread.create_time < priority_min_thread_create_time,
+                    )
+                )
             era_filters: tuple[Any, ...] = (~old_thread_exists, old_thread_exists)
+            era_labels = ("recent", "old")
         else:
             era_filters = (None,)
+            era_labels = ("all",)
         if prioritize_comments:
             ip_only_expr = (
                 func.replace(cast(ResearchWebEnrichmentTask.requested_fields_json, String), " ", "")
@@ -1337,6 +1360,9 @@ async def lease_web_enrichment_tasks(
             )
         else:
             comment_tier_specs = ((None, False),)
+            comment_labels = ("all",)
+        if prioritize_comments:
+            comment_labels = ("comment", "regular", "ip_only")
 
         target_type_rank = case(
             (ResearchWebEnrichmentTask.target_type == "thread", 0),
@@ -1346,11 +1372,13 @@ async def lease_web_enrichment_tasks(
         )
         rows: list[ResearchWebEnrichmentTask] = []
         seen_task_keys: set[str] = set()
-        for era_filter in era_filters:
-            for comment_filter, single_target_type in comment_tier_specs:
+        timing = current_web_worker_timing()
+        for era_index, era_filter in enumerate(era_filters):
+            for comment_index, (comment_filter, single_target_type) in enumerate(comment_tier_specs):
                 remaining = limit - len(rows)
                 if remaining <= 0:
                     break
+                tier_label = f"{era_labels[era_index]}_{comment_labels[comment_index]}"
                 tier_where = eligible
                 if era_filter is not None:
                     tier_where = and_(tier_where, era_filter)
@@ -1389,14 +1417,32 @@ async def lease_web_enrichment_tasks(
                         ResearchWebEnrichmentTask.created_at,
                         ResearchWebEnrichmentTask.task_key,
                     )
-                result = await session.execute(
-                    select(ResearchWebEnrichmentTask)
-                    .where(tier_where)
-                    .order_by(*order_clauses)
-                    .limit(remaining)
-                    .with_for_update(skip_locked=True)
-                )
-                for task in result.scalars().all():
+                query_started = perf_counter() if timing is not None else None
+                query_empty = None
+                query_failed = False
+                try:
+                    result = await session.execute(
+                        select(ResearchWebEnrichmentTask)
+                        .where(tier_where)
+                        .order_by(*order_clauses)
+                        .limit(remaining)
+                        .with_for_update(skip_locked=True)
+                    )
+                    tier_rows = result.scalars().all()
+                    query_empty = not tier_rows
+                except BaseException:
+                    query_failed = True
+                    raise
+                finally:
+                    if timing is not None:
+                        timing.record_query(
+                            "candidate",
+                            query_started,
+                            tier=tier_label,
+                            empty=query_empty,
+                            failed=query_failed,
+                        )
+                for task in tier_rows:
                     if task.task_key in seen_task_keys:
                         continue
                     seen_task_keys.add(task.task_key)
@@ -1448,30 +1494,90 @@ async def lease_web_enrichment_tasks(
                 )
             )
         # Expired jobs at the retry bound cannot be leased again.
-        exhausted = await session.scalars(
-            select(ResearchWebEnrichmentTask).where(
-                ResearchWebEnrichmentTask.run_id == run_id,
-                ResearchWebEnrichmentTask.attempts >= ResearchWebEnrichmentTask.max_attempts,
-                ResearchWebEnrichmentTask.status.in_(("pending_web", "failed_retryable", "running")),
-                (ResearchWebEnrichmentTask.lease_until.is_(None)
-                 | (ResearchWebEnrichmentTask.lease_until <= current_time)),
-                *(
-                    [ResearchWebEnrichmentTask.task_key.in_(set(task_keys))]
-                    if task_keys is not None
-                    else []
-                ),
+        exhaustion_started = perf_counter() if timing is not None else None
+        exhaustion_empty = None
+        exhaustion_failed = False
+        try:
+            exhausted = await session.scalars(
+                select(ResearchWebEnrichmentTask).where(
+                    ResearchWebEnrichmentTask.run_id == run_id,
+                    ResearchWebEnrichmentTask.attempts >= ResearchWebEnrichmentTask.max_attempts,
+                    ResearchWebEnrichmentTask.status.in_(
+                        ("pending_web", "failed_retryable", "running")
+                    ),
+                    (ResearchWebEnrichmentTask.lease_until.is_(None)
+                     | (ResearchWebEnrichmentTask.lease_until <= current_time)),
+                    *(
+                        [ResearchWebEnrichmentTask.task_key.in_(set(task_keys))]
+                        if task_keys is not None
+                        else []
+                    ),
+                )
             )
-        )
-        for task in exhausted:
-            task.status = "failed_final"
-            task.lease_token = None
-            task.lease_owner = None
-            task.lease_until = None
-            task.leased_at = None
-            task.last_error_type = task.last_error_type or "retry_limit_reached"
-            task.updated_at = current_time
-            task.completed_at = current_time
+            found_exhausted = False
+            for task in exhausted:
+                found_exhausted = True
+                task.status = "failed_final"
+                task.lease_token = None
+                task.lease_owner = None
+                task.lease_until = None
+                task.leased_at = None
+                task.last_error_type = task.last_error_type or "retry_limit_reached"
+                task.updated_at = current_time
+                task.completed_at = current_time
+            exhaustion_empty = not found_exhausted
+        except BaseException:
+            exhaustion_failed = True
+            raise
+        finally:
+            if timing is not None:
+                timing.record_query(
+                    "exhaustion",
+                    exhaustion_started,
+                    empty=exhaustion_empty,
+                    failed=exhaustion_failed,
+                )
     return leases
+
+
+async def lease_web_enrichment_tasks(
+    async_sessionmaker_: async_sessionmaker,
+    run_id: str,
+    worker_id: str,
+    *,
+    limit: int = 1,
+    lease_seconds: int = 240,
+    task_keys: Sequence[str] | None = None,
+    now: datetime | None = None,
+    min_thread_create_time: datetime | None = None,
+    priority_min_thread_create_time: datetime | None = None,
+    prioritize_comments: bool = False,
+    newest_first: bool = False,
+) -> list[WebEnrichmentTaskLease]:
+    """Lease due tasks using the original correlated EXISTS tier query."""
+    return await _lease_web_enrichment_tasks_impl(
+        async_sessionmaker_,
+        run_id,
+        worker_id,
+        limit=limit,
+        lease_seconds=lease_seconds,
+        task_keys=task_keys,
+        now=now,
+        min_thread_create_time=min_thread_create_time,
+        priority_min_thread_create_time=priority_min_thread_create_time,
+        prioritize_comments=prioritize_comments,
+        newest_first=newest_first,
+    )
+
+
+@wraps(lease_web_enrichment_tasks)
+async def lease_web_enrichment_tasks_experimental_set_membership(*args, **kwargs):
+    """Benchmark-only equivalent using task.tid IN (SELECT old thread.tid)."""
+    return await _lease_web_enrichment_tasks_impl(
+        *args,
+        _use_old_tid_membership=True,
+        **kwargs,
+    )
 
 
 async def cancel_web_enrichment_task(
