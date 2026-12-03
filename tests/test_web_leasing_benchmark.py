@@ -18,6 +18,13 @@ def test_validate_test_url_accepts_only_explicit_local_clone() -> None:
     assert parsed.port == 55432
 
 
+def test_cli_exposes_only_the_public_baseline_callable() -> None:
+    assert benchmark.STRATEGIES == ("baseline",)
+    assert benchmark.lease_callable_for_strategy("baseline") is benchmark.lease_web_enrichment_tasks
+    with pytest.raises(ValueError, match="unknown benchmark strategy"):
+        benchmark.lease_callable_for_strategy("set-membership")
+
+
 @pytest.mark.parametrize(
     "value",
     [
@@ -111,6 +118,20 @@ def test_exhaustion_sql_is_not_misclassified_as_candidate_sql() -> None:
         == "exhaustion"
     )
     assert benchmark._classify_statement("UPDATE research_web_enrichment_task SET attempts=1") == "write"
+
+
+def test_execute_literal_quotes_values_and_keeps_parameter_types() -> None:
+    assert (
+        benchmark._execute_literal("pending_web' OR TRUE --", "character varying")
+        == "'pending_web'' OR TRUE --'::character varying"
+    )
+    assert (
+        benchmark._execute_literal(
+            ["pending_web", "failed_retryable"], "character varying[]"
+        )
+        == "ARRAY['pending_web'::character varying, 'failed_retryable'::character varying]"
+        "::character varying[]"
+    )
 
 
 def test_parse_now_requires_timezone_and_normalizes_to_utc() -> None:

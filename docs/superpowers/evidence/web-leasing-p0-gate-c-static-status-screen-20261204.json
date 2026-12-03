@@ -1,0 +1,867 @@
+{
+  "stage": "gate-c-static-status-prepared-screen",
+  "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "now": "2026-12-03T17:02:23.364939+00:00",
+  "priority_min_thread_year": 2021,
+  "prioritize_comments": true,
+  "limit": 1,
+  "task_key_filter": null,
+  "identities": {
+    "index-off": {
+      "database": "tieba_p0_lease_test",
+      "server_port": 55432,
+      "schema": "public",
+      "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+      "data_directory_matches": true
+    },
+    "index-on": {
+      "database": "tieba_p0_index_lease_test",
+      "server_port": 55432,
+      "schema": "public",
+      "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+      "data_directory_matches": true
+    }
+  },
+  "shared_snapshot_source": "tieba_p0_lease_test copied locally with CREATE DATABASE TEMPLATE before index creation; both public schemas unchanged except candidate index",
+  "task_index_state": {
+    "index-off": [
+      {
+        "name": "ix_research_web_enrichment_task_run_id",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_run_id ON public.research_web_enrichment_task USING btree (run_id)"
+      },
+      {
+        "name": "ix_research_web_enrichment_task_status",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_status ON public.research_web_enrichment_task USING btree (status)"
+      },
+      {
+        "name": "ix_research_web_enrichment_task_tid",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_tid ON public.research_web_enrichment_task USING btree (tid)"
+      },
+      {
+        "name": "ix_rwt_active_lease_newest",
+        "definition": "CREATE INDEX ix_rwt_active_lease_newest ON public.research_web_enrichment_task USING btree (run_id, target_type, attempts, priority DESC, tid DESC, parent_post_pid, target_id, created_at, task_key) WHERE ((status)::text = ANY (ARRAY[('pending_web'::character varying)::text, ('failed_retryable'::character varying)::text, ('running'::character varying)::text]))"
+      },
+      {
+        "name": "ix_rwt_active_lease_tid_desc",
+        "definition": "CREATE INDEX ix_rwt_active_lease_tid_desc ON public.research_web_enrichment_task USING btree (run_id, attempts, priority DESC, tid DESC, parent_post_pid, target_id, created_at, task_key) WHERE ((status)::text = ANY (ARRAY[('pending_web'::character varying)::text, ('failed_retryable'::character varying)::text, ('running'::character varying)::text]))"
+      },
+      {
+        "name": "research_web_enrichment_task_pkey",
+        "definition": "CREATE UNIQUE INDEX research_web_enrichment_task_pkey ON public.research_web_enrichment_task USING btree (task_key)"
+      }
+    ],
+    "index-on": [
+      {
+        "name": "ix_research_web_enrichment_task_run_id",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_run_id ON public.research_web_enrichment_task USING btree (run_id)"
+      },
+      {
+        "name": "ix_research_web_enrichment_task_status",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_status ON public.research_web_enrichment_task USING btree (status)"
+      },
+      {
+        "name": "ix_research_web_enrichment_task_tid",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_tid ON public.research_web_enrichment_task USING btree (tid)"
+      },
+      {
+        "name": "ix_rwt_active_lease_newest",
+        "definition": "CREATE INDEX ix_rwt_active_lease_newest ON public.research_web_enrichment_task USING btree (run_id, target_type, attempts, priority DESC, tid DESC, parent_post_pid, target_id, created_at, task_key) WHERE ((status)::text = ANY (ARRAY[('pending_web'::character varying)::text, ('failed_retryable'::character varying)::text, ('running'::character varying)::text]))"
+      },
+      {
+        "name": "ix_rwt_active_lease_tid_desc",
+        "definition": "CREATE INDEX ix_rwt_active_lease_tid_desc ON public.research_web_enrichment_task USING btree (run_id, attempts, priority DESC, tid DESC, parent_post_pid, target_id, created_at, task_key) WHERE ((status)::text = ANY (ARRAY[('pending_web'::character varying)::text, ('failed_retryable'::character varying)::text, ('running'::character varying)::text]))"
+      },
+      {
+        "name": "ix_rwt_exhausted_sweep_p0",
+        "definition": "CREATE INDEX ix_rwt_exhausted_sweep_p0 ON public.research_web_enrichment_task USING btree (run_id, lease_until) WHERE ((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))"
+      },
+      {
+        "name": "research_web_enrichment_task_pkey",
+        "definition": "CREATE UNIQUE INDEX research_web_enrichment_task_pkey ON public.research_web_enrichment_task USING btree (task_key)"
+      }
+    ]
+  },
+  "warmup_count_each": 6,
+  "warmups": {
+    "index-off": [
+      {
+        "backend_pid": 53640,
+        "lease_total_ms": 3749.476,
+        "exhaustion_query_ms": 143.499,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 53640,
+        "lease_total_ms": 3601.46,
+        "exhaustion_query_ms": 146.137,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 53640,
+        "lease_total_ms": 3506.166,
+        "exhaustion_query_ms": 182.596,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 53640,
+        "lease_total_ms": 4003.787,
+        "exhaustion_query_ms": 219.736,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 53640,
+        "lease_total_ms": 3274.118,
+        "exhaustion_query_ms": 150.504,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 53640,
+        "lease_total_ms": 3197.615,
+        "exhaustion_query_ms": 642.553,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      }
+    ],
+    "index-on": [
+      {
+        "backend_pid": 34444,
+        "lease_total_ms": 3243.948,
+        "exhaustion_query_ms": 0.761,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 34444,
+        "lease_total_ms": 3857.429,
+        "exhaustion_query_ms": 0.469,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 34444,
+        "lease_total_ms": 3565.111,
+        "exhaustion_query_ms": 0.384,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 34444,
+        "lease_total_ms": 3179.921,
+        "exhaustion_query_ms": 0.704,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 34444,
+        "lease_total_ms": 3239.224,
+        "exhaustion_query_ms": 0.348,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      },
+      {
+        "backend_pid": 34444,
+        "lease_total_ms": 3665.069,
+        "exhaustion_query_ms": 624.97,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "rollback_exact": true
+      }
+    ]
+  },
+  "same_backend_all_warmups": {
+    "index-off": true,
+    "index-on": true
+  },
+  "prepared_plans": {
+    "index-on": {
+      "backend_pid": 34444,
+      "plan_cache_mode": "auto",
+      "statement_md5": "5a11aa20269d8b2d60c224c10a19e740",
+      "parameter_types": [
+        "character varying",
+        "timestamp with time zone"
+      ],
+      "generic_plans_before_explain": 1,
+      "custom_plans_before_explain": 5,
+      "plan": {
+        "Plan": {
+          "Node Type": "Index Scan",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "ix_research_web_enrichment_task_run_id",
+          "Relation Name": "research_web_enrichment_task",
+          "Alias": "research_web_enrichment_task",
+          "Startup Cost": 0.42,
+          "Total Cost": 42320.43,
+          "Plan Rows": 54370,
+          "Plan Width": 1273,
+          "Actual Startup Time": 590.055,
+          "Actual Total Time": 590.055,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Index Cond": "((run_id)::text = ($1)::text)",
+          "Rows Removed by Index Recheck": 0,
+          "Filter": "((attempts >= max_attempts) AND ((lease_until IS NULL) OR (lease_until <= $2)) AND ((status)::text = ANY ('{pending_web,failed_retryable,running}'::text[])))",
+          "Rows Removed by Filter": 947926,
+          "Index Searches": 1,
+          "Shared Hit Blocks": 10,
+          "Shared Read Blocks": 73023,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "WAL Records": 0,
+          "WAL FPI": 0,
+          "WAL Bytes": 0,
+          "WAL Buffers Full": 0
+        },
+        "Settings": {},
+        "Planning": {
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.022,
+        "Triggers": [],
+        "Execution Time": 590.07
+      }
+    },
+    "index-off": {
+      "backend_pid": 53640,
+      "plan_cache_mode": "auto",
+      "statement_md5": "5a11aa20269d8b2d60c224c10a19e740",
+      "parameter_types": [
+        "character varying",
+        "timestamp with time zone"
+      ],
+      "generic_plans_before_explain": 1,
+      "custom_plans_before_explain": 5,
+      "plan": {
+        "Plan": {
+          "Node Type": "Index Scan",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "ix_research_web_enrichment_task_run_id",
+          "Relation Name": "research_web_enrichment_task",
+          "Alias": "research_web_enrichment_task",
+          "Startup Cost": 0.42,
+          "Total Cost": 42320.43,
+          "Plan Rows": 54370,
+          "Plan Width": 1273,
+          "Actual Startup Time": 577.984,
+          "Actual Total Time": 577.984,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Disabled": false,
+          "Index Cond": "((run_id)::text = ($1)::text)",
+          "Rows Removed by Index Recheck": 0,
+          "Filter": "((attempts >= max_attempts) AND ((lease_until IS NULL) OR (lease_until <= $2)) AND ((status)::text = ANY ('{pending_web,failed_retryable,running}'::text[])))",
+          "Rows Removed by Filter": 947926,
+          "Index Searches": 1,
+          "Shared Hit Blocks": 6,
+          "Shared Read Blocks": 73023,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 8,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "WAL Records": 0,
+          "WAL FPI": 0,
+          "WAL Bytes": 0,
+          "WAL Buffers Full": 0
+        },
+        "Settings": {},
+        "Planning": {
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Dirtied Blocks": 0,
+          "Local Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.022,
+        "Triggers": [],
+        "Execution Time": 578.003
+      }
+    }
+  },
+  "screen": {
+    "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+    "now": "2026-12-03T17:02:23.364939+00:00",
+    "priority_min_thread_year": 2021,
+    "prioritize_comments": true,
+    "limit": 1,
+    "task_key_filter": null,
+    "pair_count": 5,
+    "strategies": [
+      "index-off",
+      "index-on"
+    ],
+    "identities": {
+      "index-off": {
+        "database": "tieba_p0_lease_test",
+        "server_port": 55432,
+        "schema": "public",
+        "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+        "data_directory_matches": true
+      },
+      "index-on": {
+        "database": "tieba_p0_index_lease_test",
+        "server_port": 55432,
+        "schema": "public",
+        "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+        "data_directory_matches": true
+      }
+    },
+    "index_state_by_strategy": {
+      "index-off": "same-snapshot clone, no P0 index",
+      "index-on": "same-snapshot clone + ix_rwt_exhausted_sweep_p0"
+    },
+    "run_counts_before": {
+      "tieba_p0_lease_test": {
+        "tasks": 947926,
+        "attempts": 237521
+      },
+      "tieba_p0_index_lease_test": {
+        "tasks": 947926,
+        "attempts": 237521
+      }
+    },
+    "run_counts_after": {
+      "tieba_p0_lease_test": {
+        "tasks": 947926,
+        "attempts": 237521
+      },
+      "tieba_p0_index_lease_test": {
+        "tasks": 947926,
+        "attempts": 237521
+      }
+    },
+    "run_counts_match": true,
+    "all_exact_rollback_checks_match": true,
+    "all_pair_selected_keys_match": true,
+    "summary_by_strategy": {
+      "index-off": {
+        "lease_total_ms": {
+          "sample_count": 5,
+          "p50": 3235.337,
+          "p95": 3585.037,
+          "max": 3662.823
+        },
+        "candidate_ms": {
+          "sample_count": 5,
+          "p50": 2602.065,
+          "p95": 2835.5508,
+          "max": 2864.001
+        },
+        "exhaustion_query_ms": {
+          "sample_count": 5,
+          "p50": 617.962,
+          "p95": 747.5622,
+          "max": 779.378
+        }
+      },
+      "index-on": {
+        "lease_total_ms": {
+          "sample_count": 5,
+          "p50": 3000.599,
+          "p95": 3188.093,
+          "max": 3208.397
+        },
+        "candidate_ms": {
+          "sample_count": 5,
+          "p50": 2445.532,
+          "p95": 2592.8307999999997,
+          "max": 2601.7
+        },
+        "exhaustion_query_ms": {
+          "sample_count": 5,
+          "p50": 541.655,
+          "p95": 585.3457999999999,
+          "max": 593.664
+        }
+      }
+    },
+    "samples": [
+      {
+        "sample_index": 1,
+        "backend_pid": 53640,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-off",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2442.816,
+        "exhaustion_query_ms": 617.962,
+        "write_ms": 7.305,
+        "other_sql_ms": 0.724,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 3072.709,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 1,
+        "order_index": 1,
+        "database": "tieba_p0_lease_test",
+        "index_state": "same-snapshot clone, no P0 index"
+      },
+      {
+        "sample_index": 2,
+        "backend_pid": 34444,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-on",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2445.532,
+        "exhaustion_query_ms": 541.655,
+        "write_ms": 7.197,
+        "other_sql_ms": 0.931,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 3000.599,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 1,
+        "order_index": 2,
+        "database": "tieba_p0_index_lease_test",
+        "index_state": "same-snapshot clone + ix_rwt_exhausted_sweep_p0"
+      },
+      {
+        "sample_index": 3,
+        "backend_pid": 34444,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-on",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2409.289,
+        "exhaustion_query_ms": 552.073,
+        "write_ms": 7.632,
+        "other_sql_ms": 0.806,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 2974.113,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 2,
+        "order_index": 1,
+        "database": "tieba_p0_index_lease_test",
+        "index_state": "same-snapshot clone + ix_rwt_exhausted_sweep_p0"
+      },
+      {
+        "sample_index": 4,
+        "backend_pid": 53640,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-off",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2864.001,
+        "exhaustion_query_ms": 779.378,
+        "write_ms": 11.745,
+        "other_sql_ms": 0.593,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 3662.823,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 2,
+        "order_index": 2,
+        "database": "tieba_p0_lease_test",
+        "index_state": "same-snapshot clone, no P0 index"
+      },
+      {
+        "sample_index": 5,
+        "backend_pid": 53640,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-off",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2457.694,
+        "exhaustion_query_ms": 533.978,
+        "write_ms": 7.316,
+        "other_sql_ms": 0.859,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 3004.917,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 3,
+        "order_index": 1,
+        "database": "tieba_p0_lease_test",
+        "index_state": "same-snapshot clone, no P0 index"
+      },
+      {
+        "sample_index": 6,
+        "backend_pid": 34444,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-on",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2601.7,
+        "exhaustion_query_ms": 593.664,
+        "write_ms": 8.217,
+        "other_sql_ms": 0.595,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 3208.397,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 3,
+        "order_index": 2,
+        "database": "tieba_p0_index_lease_test",
+        "index_state": "same-snapshot clone + ix_rwt_exhausted_sweep_p0"
+      },
+      {
+        "sample_index": 7,
+        "backend_pid": 34444,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-on",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2557.354,
+        "exhaustion_query_ms": 536.684,
+        "write_ms": 8.251,
+        "other_sql_ms": 0.684,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 3106.877,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 4,
+        "order_index": 1,
+        "database": "tieba_p0_index_lease_test",
+        "index_state": "same-snapshot clone + ix_rwt_exhausted_sweep_p0"
+      },
+      {
+        "sample_index": 8,
+        "backend_pid": 53640,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-off",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2602.065,
+        "exhaustion_query_ms": 620.299,
+        "write_ms": 7.31,
+        "other_sql_ms": 0.771,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 3235.337,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 4,
+        "order_index": 2,
+        "database": "tieba_p0_lease_test",
+        "index_state": "same-snapshot clone, no P0 index"
+      },
+      {
+        "sample_index": 9,
+        "backend_pid": 53640,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-off",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2721.75,
+        "exhaustion_query_ms": 538.698,
+        "write_ms": 7.738,
+        "other_sql_ms": 1.092,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 3273.893,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 5,
+        "order_index": 1,
+        "database": "tieba_p0_lease_test",
+        "index_state": "same-snapshot clone, no P0 index"
+      },
+      {
+        "sample_index": 10,
+        "backend_pid": 34444,
+        "prepared_plan_diagnostic": null,
+        "strategy": "index-on",
+        "now": "2026-12-03T17:02:23.364939+00:00",
+        "priority_cutoff": "2021-01-01T00:00:00+08:00",
+        "limit": 1,
+        "task_key_filter_count": null,
+        "rows": 1,
+        "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+        "exhausted_key_count": 0,
+        "exhausted_key_set_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "candidate_ms": 2416.033,
+        "exhaustion_query_ms": 538.526,
+        "write_ms": 7.826,
+        "other_sql_ms": 0.859,
+        "query_counts": {
+          "candidate": 3,
+          "exhaustion": 1,
+          "write": 2,
+          "other": 3,
+          "total": 9
+        },
+        "lease_total_ms": 2967.518,
+        "rollback": {
+          "exact_rows_match_before_snapshot": true,
+          "before": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          },
+          "after": {
+            "task_rows": 1,
+            "attempt_rows": 0,
+            "sha256": "093da8ba78da042c20834d157b2290fd789c35ed3ea800d66f3afeb5c61ca7b8"
+          }
+        },
+        "pair_index": 5,
+        "order_index": 2,
+        "database": "tieba_p0_index_lease_test",
+        "index_state": "same-snapshot clone + ix_rwt_exhausted_sweep_p0"
+      }
+    ]
+  },
+  "p03_exhaustion_gate": {
+    "baseline_p50_ms": 617.962,
+    "indexed_p50_ms": 541.655,
+    "reduction_percent": 12.348170275842207,
+    "passes_50ms_or_80percent": false,
+    "full_lease_baseline": {
+      "sample_count": 5,
+      "p50": 3235.337,
+      "p95": 3585.037,
+      "max": 3662.823
+    },
+    "full_lease_indexed": {
+      "sample_count": 5,
+      "p50": 3000.599,
+      "p95": 3188.093,
+      "max": 3208.397
+    },
+    "full_lease_p50_change_percent": -7.255442014232205
+  },
+  "rollback_and_key_equivalence": {
+    "counts_match": true,
+    "all_exact_rollback": true,
+    "all_pair_selected_keys_match": true
+  }
+}

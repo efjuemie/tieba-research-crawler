@@ -1,0 +1,142 @@
+{
+  "identity": {
+    "database": "tieba_p0_index_lease_test",
+    "server_port": 55432,
+    "schema": "public",
+    "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+    "data_directory_matches": true
+  },
+  "expected_worktree_root": "C:\\Users\\efjuemie\\.codex\\worktrees\\web-lease-p0-short-term\\tieba-data-mining",
+  "tasks_module_file": "C:\\Users\\efjuemie\\.codex\\worktrees\\web-lease-p0-short-term\\tieba-data-mining\\src\\research\\web_fallback\\tasks.py",
+  "module_in_worktree": true,
+  "lease_callable_source_file": "C:\\Users\\efjuemie\\.codex\\worktrees\\web-lease-p0-short-term\\tieba-data-mining\\src\\research\\web_fallback\\tasks.py",
+  "lease_callable_source_sha256": "91bddd68a31c2147a1c752e93bb8a37c6486f8dca37172562a299c9766b47210",
+  "lease_callable_source_line": 1262,
+  "lease_exhaustion_source_excerpt": "        for task in rows:\n            token = str(uuid4())\n            task.status = \"running\"\n            task.attempts += 1\n            task.lease_generation += 1\n            task.lease_token = token\n            task.lease_owner = worker_id\n            task.lease_until = lease_until\n            task.leased_at = lease_timestamp\n            task.next_retry_at = None\n            task.updated_at = lease_timestamp\n            session.add(\n                ResearchWebEnrichmentAttempt(\n                    task_key=task.task_key,\n                    lease_generation=task.lease_generation,\n                    started_at=lease_timestamp,\n                    status=\"running\",\n                )\n            )\n            leases.append(\n                WebEnrichmentTaskLease(\n                    task_key=task.task_key,\n                    lease_token=token,\n                    lease_generation=task.lease_generation,\n                    run_id=task.run_id,\n                    target_type=task.target_type,\n                    target_id=task.target_id,\n                    tid=task.tid,\n                    pid=task.pid,\n                    cid=task.cid,\n                    parent_post_pid=task.parent_post_pid,\n                    author_user_id=task.author_user_id,\n                    author_portrait=task.author_portrait,\n                    fid=task.fid,\n                    requested_fields=tuple(task.requested_fields_json),\n                    target_observed_at=task.target_observed_at,\n                    scope_generation=task.scope_generation,\n                    parent_scope_generation=task.parent_scope_generation,\n                    max_attempts=task.max_attempts,\n                )\n            )\n        # Expired jobs at the retry bound cannot be leased again.\n        exhaustion_started = perf_counter() if timing is not None else None\n        exhaustion_empty = None\n        exhaustion_failed = False\n        try:\n            exhausted = await session.scalars(\n                select(ResearchWebEnrichmentTask).where(\n                    ResearchWebEnrichmentTask.run_id == run_id,\n                    ResearchWebEnrichmentTask.attempts >= ResearchWebEnrichmentTask.max_attempts,\n                    ResearchWebEnrichmentTask.status.in_(\n                        (\n                            literal_column(\"'pending_web'\", type_=String()),\n                            literal_column(\"'failed_retryable'\", type_=String()),\n                            literal_column(\"'running'\", type_=String()),\n                        )\n                    ),\n                    (ResearchWebEnrichmentTask.lease_until.is_(None)\n                     | (ResearchWebEnrichmentTask.lease_until <= current_time)),\n                    *(\n                        [ResearchWebEnrichmentTask.task_key.in_(set(task_keys))]\n                        if task_keys is not None\n                        else []\n                    ),\n                )\n            )\n            found_exhausted = False\n            for task in exhausted:\n                found_exhausted = True\n                task.status = \"failed_final\"\n                task.lease_token = None\n                task.lease_owner = None\n                task.lease_until = None\n                task.leased_at = None\n                task.last_error_type = task.last_error_type or \"retry_limit_reached\"\n                task.updated_at = current_time\n                task.completed_at = current_time\n            exhaustion_empty = not found_exhausted\n        except BaseException:\n            exhaustion_failed = True\n            raise\n        finally:\n            if timing is not None:\n                timing.record_query(\n                    \"exhaustion\",\n                    exhaustion_started,\n                    empty=exhaustion_empty,\n                    failed=exhaustion_failed,\n                )\n    return leases",
+  "exhaustion_sql_captured_from_public_callable": "SELECT research_web_enrichment_task.task_key, research_web_enrichment_task.run_id, research_web_enrichment_task.target_type, research_web_enrichment_task.target_id, research_web_enrichment_task.tid, research_web_enrichment_task.pid, research_web_enrichment_task.cid, research_web_enrichment_task.parent_post_pid, research_web_enrichment_task.author_user_id, research_web_enrichment_task.author_portrait, research_web_enrichment_task.fid, research_web_enrichment_task.requested_fields_json, research_web_enrichment_task.field_statuses_json, research_web_enrichment_task.target_observed_at, research_web_enrichment_task.scope_generation, research_web_enrichment_task.parent_scope_generation, research_web_enrichment_task.priority, research_web_enrichment_task.status, research_web_enrichment_task.attempts, research_web_enrichment_task.max_attempts, research_web_enrichment_task.last_error_type, research_web_enrichment_task.last_error, research_web_enrichment_task.next_retry_at, research_web_enrichment_task.lease_token, research_web_enrichment_task.lease_owner, research_web_enrichment_task.lease_until, research_web_enrichment_task.leased_at, research_web_enrichment_task.lease_generation, research_web_enrichment_task.last_diagnostics_json, research_web_enrichment_task.identity_verified, research_web_enrichment_task.identity_reason, research_web_enrichment_task.created_at, research_web_enrichment_task.updated_at, research_web_enrichment_task.completed_at \nFROM research_web_enrichment_task \nWHERE research_web_enrichment_task.run_id = $1::VARCHAR AND research_web_enrichment_task.attempts >= research_web_enrichment_task.max_attempts AND research_web_enrichment_task.status IN ('pending_web', 'failed_retryable', 'running') AND (research_web_enrichment_task.lease_until IS NULL OR research_web_enrichment_task.lease_until <= $2::TIMESTAMP WITH TIME ZONE)",
+  "exhaustion_sql_sha256": "cb5a063c49ebee13f42cadb6105dd323322ede8eec8ef7cb2f784aab3b64615c",
+  "bound_parameters_redacted": [
+    {
+      "ordinal": 1,
+      "type": "character varying",
+      "value": "<redacted>"
+    },
+    {
+      "ordinal": 2,
+      "type": "timestamp with time zone",
+      "value": "<redacted>"
+    }
+  ],
+  "same_connection_prepared_plan": {
+    "backend_pid": 48652,
+    "plan_cache_mode": "auto",
+    "statement_md5": "5a11aa20269d8b2d60c224c10a19e740",
+    "parameter_types": [
+      "character varying",
+      "timestamp with time zone"
+    ],
+    "generic_plans_before_explain": 0,
+    "custom_plans_before_explain": 1,
+    "plan": {
+      "Plan": {
+        "Node Type": "Bitmap Heap Scan",
+        "Parallel Aware": false,
+        "Async Capable": false,
+        "Relation Name": "research_web_enrichment_task",
+        "Alias": "research_web_enrichment_task",
+        "Startup Cost": 56.34,
+        "Total Cost": 87088.41,
+        "Plan Rows": 208838,
+        "Plan Width": 1273,
+        "Actual Startup Time": 0.005,
+        "Actual Total Time": 0.005,
+        "Actual Rows": 0.0,
+        "Actual Loops": 1,
+        "Disabled": false,
+        "Recheck Cond": "(((run_id)::text = '43f340ad-66c4-493f-91c7-fc5612b5b93f'::text) AND (attempts >= max_attempts) AND ((status)::text = ANY ('{pending_web,failed_retryable,running}'::text[])))",
+        "Rows Removed by Index Recheck": 0,
+        "Filter": "((lease_until IS NULL) OR (lease_until <= '2026-12-04 01:02:23.364939+08'::timestamp with time zone))",
+        "Rows Removed by Filter": 0,
+        "Exact Heap Blocks": 0,
+        "Lossy Heap Blocks": 0,
+        "Shared Hit Blocks": 2,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0,
+        "WAL Records": 0,
+        "WAL FPI": 0,
+        "WAL Bytes": 0,
+        "WAL Buffers Full": 0,
+        "Plans": [
+          {
+            "Node Type": "Bitmap Index Scan",
+            "Parent Relationship": "Outer",
+            "Parallel Aware": false,
+            "Async Capable": false,
+            "Index Name": "ix_rwt_exhausted_sweep_p0",
+            "Startup Cost": 0.0,
+            "Total Cost": 4.13,
+            "Plan Rows": 208838,
+            "Plan Width": 0,
+            "Actual Startup Time": 0.001,
+            "Actual Total Time": 0.002,
+            "Actual Rows": 0.0,
+            "Actual Loops": 1,
+            "Disabled": false,
+            "Index Cond": "((run_id)::text = '43f340ad-66c4-493f-91c7-fc5612b5b93f'::text)",
+            "Index Searches": 1,
+            "Shared Hit Blocks": 2,
+            "Shared Read Blocks": 0,
+            "Shared Dirtied Blocks": 0,
+            "Shared Written Blocks": 0,
+            "Local Hit Blocks": 0,
+            "Local Read Blocks": 0,
+            "Local Dirtied Blocks": 0,
+            "Local Written Blocks": 0,
+            "Temp Read Blocks": 0,
+            "Temp Written Blocks": 0,
+            "WAL Records": 0,
+            "WAL FPI": 0,
+            "WAL Bytes": 0,
+            "WAL Buffers Full": 0
+          }
+        ]
+      },
+      "Settings": {},
+      "Planning": {
+        "Shared Hit Blocks": 1,
+        "Shared Read Blocks": 0,
+        "Shared Dirtied Blocks": 0,
+        "Shared Written Blocks": 0,
+        "Local Hit Blocks": 0,
+        "Local Read Blocks": 0,
+        "Local Dirtied Blocks": 0,
+        "Local Written Blocks": 0,
+        "Temp Read Blocks": 0,
+        "Temp Written Blocks": 0
+      },
+      "Planning Time": 0.197,
+      "Triggers": [],
+      "Execution Time": 0.014
+    }
+  },
+  "index": {
+    "definition": "CREATE INDEX ix_rwt_exhausted_sweep_p0 ON public.research_web_enrichment_task USING btree (run_id, lease_until) WHERE ((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))",
+    "predicate": "((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))",
+    "valid": true,
+    "ready": true,
+    "size_bytes": 8192
+  },
+  "sample": {
+    "rollback_exact": true,
+    "selected_key_set_sha256": "93c3772bdb7badc8a2b95c29455d8ec0350d44ce55144b5f75142f03cadb8e10",
+    "lease_total_ms": 3229.148,
+    "exhaustion_query_ms": 0.718
+  }
+}

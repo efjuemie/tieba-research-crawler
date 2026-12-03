@@ -1,0 +1,19 @@
+diff --git a/src/research/web_fallback/tasks.py b/src/research/web_fallback/tasks.py
+--- a/src/research/web_fallback/tasks.py
++++ b/src/research/web_fallback/tasks.py
+@@ -23,5 +23,6 @@ from sqlalchemy import (
+     exists,
+     func,
++    literal_column,
+     select,
+     text,
+     update,
+@@ -1499,3 +1499,7 @@
+                     ResearchWebEnrichmentTask.status.in_(
+-                        ("pending_web", "failed_retryable", "running")
++                        (
++                            literal_column("'pending_web'", type_=String()),
++                            literal_column("'failed_retryable'", type_=String()),
++                            literal_column("'running'", type_=String()),
++                        )
+                     ),

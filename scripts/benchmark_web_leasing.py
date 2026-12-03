@@ -41,7 +41,7 @@ if TYPE_CHECKING:
 DATABASE_URL_ENV = "TIEBA_P0_LEASE_TEST_DATABASE_URL"
 PGDATA_ENV = "TIEBA_P0_LEASE_TEST_PGDATA"
 EXPECTED_TEST_PORT = 55432
-STRATEGIES = ("baseline", "set-membership")
+STRATEGIES = ("baseline",)
 EXHAUSTED_INDEX_NAME = "ix_rwt_exhausted_sweep_p0"
 EXHAUSTED_INDEX_SQL = f"""
 CREATE INDEX CONCURRENTLY {EXHAUSTED_INDEX_NAME}
@@ -309,6 +309,72 @@ def _classify_statement(statement: str) -> str:
     return "other"
 
 
+def _execute_literal(value: Any, type_name: str) -> str:
+    normalized_type = " ".join(type_name.split())
+    if value is None:
+        return f"NULL::{normalized_type}"
+    if normalized_type.endswith("[]"):
+        item_type = normalized_type[:-2]
+        values = value if isinstance(value, (list, tuple)) else [value]
+        items = ", ".join(_execute_literal(item, item_type) for item in values)
+        return f"ARRAY[{items}]::{normalized_type}"
+    if isinstance(value, bool):
+        return f"{'TRUE' if value else 'FALSE'}::{normalized_type}"
+    if isinstance(value, (int, float)):
+        return f"{value}::{normalized_type}"
+    if isinstance(value, datetime):
+        value = value.isoformat(sep=" ")
+    escaped = str(value).replace("'", "''")
+    return f"'{escaped}'::{normalized_type}"
+
+
+async def _prepared_plan_on_connection(
+    connection: AsyncConnection,
+    captured: Mapping[str, Any],
+) -> dict[str, Any]:
+    statement = str(captured["statement"])
+    statement_md5 = hashlib.md5(statement.encode("utf-8")).hexdigest()
+    prepared = (
+        await connection.execute(
+            text(
+                "SELECT pg_backend_pid(), current_setting('plan_cache_mode'), name, "
+                "parameter_types, generic_plans, custom_plans "
+                "FROM pg_prepared_statements WHERE md5(statement) = :statement_md5 "
+                "ORDER BY generic_plans DESC, custom_plans DESC LIMIT 1"
+            ),
+            {"statement_md5": statement_md5},
+        )
+    ).one_or_none()
+    if prepared is None:
+        raise RuntimeError("captured lease SQL is not a prepared statement on its execution connection")
+    pid, plan_cache_mode, name, parameter_types, generic_plans, custom_plans = prepared
+    prepared_name = '"' + str(name).replace('"', '""') + '"'
+    parameters = captured["parameters"]
+    if len(parameter_types) != len(parameters):
+        raise RuntimeError("captured parameter count does not match the prepared statement")
+    arguments = ", ".join(
+        _execute_literal(value, str(type_name))
+        for value, type_name in zip(parameters, parameter_types, strict=True)
+    )
+    result = await connection.exec_driver_sql(
+        "EXPLAIN (ANALYZE, BUFFERS, WAL, SETTINGS, FORMAT JSON) "
+        f"EXECUTE {prepared_name}({arguments})"
+    )
+    raw_plan = result.scalar_one()
+    plan = json.loads(raw_plan) if isinstance(raw_plan, str) else raw_plan
+    if isinstance(plan, list) and len(plan) == 1:
+        plan = plan[0]
+    return {
+        "backend_pid": int(pid),
+        "plan_cache_mode": str(plan_cache_mode),
+        "statement_md5": statement_md5,
+        "parameter_types": [str(item) for item in parameter_types],
+        "generic_plans_before_explain": int(generic_plans),
+        "custom_plans_before_explain": int(custom_plans),
+        "plan": plan,
+    }
+
+
 def _attach_timing(
     engine: AsyncEngine,
     tracker: dict[str, Any],
@@ -360,6 +426,7 @@ async def run_sample(
     sample_index: int,
     known_exhausted_task_keys: Sequence[str] | None = None,
     captured_sql: list[dict[str, Any]] | None = None,
+    inspect_prepared_plan: bool = False,
 ) -> dict[str, Any]:
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("benchmark now must include an explicit timezone offset")
@@ -374,9 +441,11 @@ async def run_sample(
     leases: list[Any] = []
     total_ms = 0.0
     listeners: tuple[Any, Any] | None = None
+    prepared_plan_diagnostic: dict[str, Any] | None = None
     async with engine.connect() as connection:
         outer_transaction = await connection.begin()
         try:
+            backend_pid = int(await connection.scalar(text("SELECT pg_backend_pid()")))
             exhausted_keys = (
                 list(known_exhausted_task_keys)
                 if known_exhausted_task_keys is not None
@@ -429,6 +498,16 @@ async def run_sample(
             if any(inside_tasks.get(key, {}).get("status") != "failed_final" for key in exhausted_keys):
                 raise RuntimeError("exhausted task state did not match the original cleanup behavior")
 
+            if inspect_prepared_plan:
+                statements = [
+                    item for item in captured_sql or [] if item.get("kind") == "exhaustion"
+                ]
+                if not statements:
+                    raise RuntimeError("no lease exhaustion statement was captured for plan inspection")
+                prepared_plan_diagnostic = await _prepared_plan_on_connection(
+                    connection, statements[-1]
+                )
+
             before = await _committed_snapshot(engine, tracked_keys)
             before_summary = _row_summary(before)
             await outer_transaction.rollback()
@@ -451,6 +530,8 @@ async def run_sample(
     exhausted_digest = hashlib.sha256("\n".join(sorted(exhausted_keys)).encode("utf-8")).hexdigest()
     return {
         "sample_index": sample_index,
+        "backend_pid": backend_pid,
+        "prepared_plan_diagnostic": prepared_plan_diagnostic,
         "strategy": strategy,
         "now": current_time.isoformat(),
         "priority_cutoff": cutoff.isoformat(),
@@ -645,12 +726,6 @@ async def run_interleaved(
 def lease_callable_for_strategy(strategy: str) -> Any:
     if strategy == "baseline":
         return lease_web_enrichment_tasks
-    if strategy == "set-membership":
-        from src.research.web_fallback.tasks import (
-            lease_web_enrichment_tasks_experimental_set_membership,
-        )
-
-        return lease_web_enrichment_tasks_experimental_set_membership
     raise ValueError("unknown benchmark strategy")
 
 

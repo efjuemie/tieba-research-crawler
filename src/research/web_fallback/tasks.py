@@ -8,12 +8,23 @@ import json
 import operator
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from functools import wraps
 from time import perf_counter
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
-from sqlalchemy import String, and_, any_, bindparam, case, cast, exists, func, select, text, update
+from sqlalchemy import (
+    String,
+    and_,
+    any_,
+    bindparam,
+    case,
+    cast,
+    exists,
+    func,
+    select,
+    text,
+    update,
+)
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
@@ -1247,7 +1258,7 @@ def _positive_target_id(value: int) -> int:
     return value
 
 
-async def _lease_web_enrichment_tasks_impl(
+async def lease_web_enrichment_tasks(
     async_sessionmaker_: async_sessionmaker,
     run_id: str,
     worker_id: str,
@@ -1260,7 +1271,6 @@ async def _lease_web_enrichment_tasks_impl(
     priority_min_thread_create_time: datetime | None = None,
     prioritize_comments: bool = False,
     newest_first: bool = False,
-    _use_old_tid_membership: bool = False,
 ) -> list[WebEnrichmentTaskLease]:
     """Lease due tasks in a short transaction; caller performs HTTP after return."""
     if not worker_id or len(worker_id) > 128:
@@ -1272,14 +1282,6 @@ async def _lease_web_enrichment_tasks_impl(
     current_time = _now(now)
     lease_until = current_time + timedelta(seconds=lease_seconds)
     leases: list[WebEnrichmentTaskLease] = []
-    use_old_tid_membership = (
-        _use_old_tid_membership
-        and priority_min_thread_create_time is not None
-        and min_thread_create_time is None
-        and prioritize_comments
-        and not newest_first
-        and task_keys is None
-    )
     async with async_sessionmaker_() as session, session.begin():
         run = await session.get(ResearchRun, run_id)
         if run is None or run.status in {"cancelled", "canceled"}:
@@ -1316,21 +1318,13 @@ async def _lease_web_enrichment_tasks_impl(
                 ),
             )
         if priority_min_thread_create_time is not None and min_thread_create_time is None:
-            if use_old_tid_membership:
-                old_thread_exists = ResearchWebEnrichmentTask.tid.in_(
-                    select(Thread.tid).where(
-                        Thread.create_time.is_not(None),
-                        Thread.create_time < priority_min_thread_create_time,
-                    )
+            old_thread_exists = exists(
+                select(1).where(
+                    Thread.tid == ResearchWebEnrichmentTask.tid,
+                    Thread.create_time.is_not(None),
+                    Thread.create_time < priority_min_thread_create_time,
                 )
-            else:
-                old_thread_exists = exists(
-                    select(1).where(
-                        Thread.tid == ResearchWebEnrichmentTask.tid,
-                        Thread.create_time.is_not(None),
-                        Thread.create_time < priority_min_thread_create_time,
-                    )
-                )
+            )
             era_filters: tuple[Any, ...] = (~old_thread_exists, old_thread_exists)
             era_labels = ("recent", "old")
         else:
@@ -1538,46 +1532,6 @@ async def _lease_web_enrichment_tasks_impl(
                     failed=exhaustion_failed,
                 )
     return leases
-
-
-async def lease_web_enrichment_tasks(
-    async_sessionmaker_: async_sessionmaker,
-    run_id: str,
-    worker_id: str,
-    *,
-    limit: int = 1,
-    lease_seconds: int = 240,
-    task_keys: Sequence[str] | None = None,
-    now: datetime | None = None,
-    min_thread_create_time: datetime | None = None,
-    priority_min_thread_create_time: datetime | None = None,
-    prioritize_comments: bool = False,
-    newest_first: bool = False,
-) -> list[WebEnrichmentTaskLease]:
-    """Lease due tasks using the original correlated EXISTS tier query."""
-    return await _lease_web_enrichment_tasks_impl(
-        async_sessionmaker_,
-        run_id,
-        worker_id,
-        limit=limit,
-        lease_seconds=lease_seconds,
-        task_keys=task_keys,
-        now=now,
-        min_thread_create_time=min_thread_create_time,
-        priority_min_thread_create_time=priority_min_thread_create_time,
-        prioritize_comments=prioritize_comments,
-        newest_first=newest_first,
-    )
-
-
-@wraps(lease_web_enrichment_tasks)
-async def lease_web_enrichment_tasks_experimental_set_membership(*args, **kwargs):
-    """Benchmark-only equivalent using task.tid IN (SELECT old thread.tid)."""
-    return await _lease_web_enrichment_tasks_impl(
-        *args,
-        _use_old_tid_membership=True,
-        **kwargs,
-    )
 
 
 async def cancel_web_enrichment_task(

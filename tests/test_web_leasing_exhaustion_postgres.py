@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import Column, MetaData, PrimaryKeyConstraint, Table, func, select, text
+from sqlalchemy import Column, MetaData, PrimaryKeyConstraint, Table, event, func, select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from tiebameow.models.orm import Thread
@@ -163,35 +163,65 @@ async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_
         scoped_keys = tuple(
             f"{run_id}:{name}" for run_id in run_ids for name in sorted(scoped_case_names)
         )
-        baseline_leases = await lease_web_enrichment_tasks(
-            sessions,
-            run_ids[0],
-            "baseline-worker",
-            now=now,
-            task_keys=tuple(key for key in scoped_keys if key.startswith(f"{run_ids[0]}:")),
-        )
-        assert baseline_leases == []
+        exhaustion_sql = []
 
-        async with schema_engine.begin() as connection:
-            await connection.execute(
-                text(
-                    f'CREATE INDEX "{index_name}" ON "{schema}".research_web_enrichment_task '
-                    "(run_id, lease_until) WHERE attempts >= max_attempts "
-                    "AND status IN ('pending_web', 'failed_retryable', 'running')"
-                )
+        def capture_exhaustion(_conn, _cursor, statement, parameters, _context, _executemany):
+            lowered = " ".join(statement.lower().split())
+            if lowered.startswith("select") and "research_web_enrichment_task" in lowered:
+                exhaustion_sql.append((lowered, parameters))
+
+        event.listen(schema_engine.sync_engine, "before_cursor_execute", capture_exhaustion)
+        try:
+            baseline_leases = await lease_web_enrichment_tasks(
+                sessions,
+                run_ids[0],
+                "baseline-worker",
+                now=now,
+                task_keys=tuple(key for key in scoped_keys if key.startswith(f"{run_ids[0]}:")),
             )
-            assert await connection.scalar(
-                text("SELECT to_regclass(:index_name)"), {"index_name": f"{schema}.{index_name}"}
-            ) is not None
+            assert baseline_leases == []
 
-        indexed_leases = await lease_web_enrichment_tasks(
-            sessions,
-            run_ids[1],
-            "indexed-worker",
-            now=now,
-            task_keys=tuple(key for key in scoped_keys if key.startswith(f"{run_ids[1]}:")),
-        )
-        assert indexed_leases == []
+            async with schema_engine.begin() as connection:
+                await connection.execute(
+                    text(
+                        f'CREATE INDEX "{index_name}" ON "{schema}".research_web_enrichment_task '
+                        "(run_id, lease_until) WHERE attempts >= max_attempts "
+                        "AND status IN ('pending_web', 'failed_retryable', 'running')"
+                    )
+                )
+                assert await connection.scalar(
+                    text("SELECT to_regclass(:index_name)"),
+                    {"index_name": f"{schema}.{index_name}"},
+                ) is not None
+
+            indexed_leases = await lease_web_enrichment_tasks(
+                sessions,
+                run_ids[1],
+                "indexed-worker",
+                now=now,
+                task_keys=tuple(key for key in scoped_keys if key.startswith(f"{run_ids[1]}:")),
+            )
+            assert indexed_leases == []
+        finally:
+            event.remove(schema_engine.sync_engine, "before_cursor_execute", capture_exhaustion)
+
+        exhaustion_sql = [
+            (statement, parameters)
+            for statement, parameters in exhaustion_sql
+            if "max_attempts" in statement and ">=" in statement
+        ]
+        assert len(exhaustion_sql) == 2, [statement for statement, _ in exhaustion_sql]
+        for run_id, (statement, parameters) in zip(run_ids, exhaustion_sql, strict=True):
+            assert "status" in statement
+            parameters_text = repr(parameters)
+            assert run_id in parameters_text
+            assert repr(now) in parameters_text
+            assert f"{run_id}:max_pending_null" in parameters_text
+            parameter_values = parameters.values() if isinstance(parameters, dict) else parameters
+            assert all(
+                status in parameter_values
+                for status in ("pending_web", "failed_retryable", "running")
+            )
 
         async with sessions() as session:
             snapshots = []
