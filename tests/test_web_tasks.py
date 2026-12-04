@@ -586,9 +586,26 @@ async def test_lease_task_keys_filter_exhausted_cleanup_and_empty_keys_are_noop(
             task.attempts = task.max_attempts
     now = datetime.now(UTC)
 
-    assert await lease_web_enrichment_tasks(
-        maker, "run-web-001", "filter-worker", task_keys=[], now=now
-    ) == []
+    plan_control_sql = []
+
+    def capture_plan_control(_conn, _cursor, statement, _parameters, _context, _executemany):
+        lowered = statement.lower()
+        if "plan_cache_mode" in lowered or "set_config" in lowered:
+            plan_control_sql.append(lowered)
+
+    event.listen(engine, "before_cursor_execute", capture_plan_control)
+    try:
+        assert await lease_web_enrichment_tasks(
+            maker,
+            "run-web-001",
+            "filter-worker",
+            task_keys=[],
+            now=now,
+            force_exhaustion_custom_plan=True,
+        ) == []
+        assert plan_control_sql == []
+    finally:
+        event.remove(engine, "before_cursor_execute", capture_plan_control)
     with Session(engine) as session:
         assert {
             task.task_key: task.status
@@ -600,9 +617,19 @@ async def test_lease_task_keys_filter_exhausted_cleanup_and_empty_keys_are_noop(
         } == dict.fromkeys(summary.task_keys, "failed_retryable")
 
     first_key, second_key = summary.task_keys
-    assert await lease_web_enrichment_tasks(
-        maker, "run-web-001", "filter-worker", task_keys=[first_key], now=now
-    ) == []
+    event.listen(engine, "before_cursor_execute", capture_plan_control)
+    try:
+        assert await lease_web_enrichment_tasks(
+            maker,
+            "run-web-001",
+            "filter-worker",
+            task_keys=[first_key],
+            now=now,
+            force_exhaustion_custom_plan=True,
+        ) == []
+        assert plan_control_sql == []
+    finally:
+        event.remove(engine, "before_cursor_execute", capture_plan_control)
     with Session(engine) as session:
         statuses = {
             task.task_key: task.status

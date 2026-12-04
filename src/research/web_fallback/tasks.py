@@ -1271,6 +1271,7 @@ async def lease_web_enrichment_tasks(
     priority_min_thread_create_time: datetime | None = None,
     prioritize_comments: bool = False,
     newest_first: bool = False,
+    force_exhaustion_custom_plan: bool = False,
 ) -> list[WebEnrichmentTaskLease]:
     """Lease due tasks in a short transaction; caller performs HTTP after return."""
     if not worker_id or len(worker_id) > 128:
@@ -1492,22 +1493,45 @@ async def lease_web_enrichment_tasks(
         exhaustion_empty = None
         exhaustion_failed = False
         try:
-            exhausted = await session.scalars(
-                select(ResearchWebEnrichmentTask).where(
-                    ResearchWebEnrichmentTask.run_id == run_id,
-                    ResearchWebEnrichmentTask.attempts >= ResearchWebEnrichmentTask.max_attempts,
-                    ResearchWebEnrichmentTask.status.in_(
-                        ("pending_web", "failed_retryable", "running")
-                    ),
-                    (ResearchWebEnrichmentTask.lease_until.is_(None)
-                     | (ResearchWebEnrichmentTask.lease_until <= current_time)),
-                    *(
-                        [ResearchWebEnrichmentTask.task_key.in_(set(task_keys))]
-                        if task_keys is not None
-                        else []
-                    ),
-                )
+            use_custom_exhaustion_plan = (
+                force_exhaustion_custom_plan and session.get_bind().dialect.name == "postgresql"
             )
+            if use_custom_exhaustion_plan:
+                await session.flush()
+                previous_plan_mode = await session.scalar(
+                    text("SELECT current_setting('plan_cache_mode')")
+                )
+                if previous_plan_mode not in {
+                    "auto",
+                    "force_generic_plan",
+                    "force_custom_plan",
+                }:
+                    raise RuntimeError("unexpected PostgreSQL plan_cache_mode")
+                await session.execute(text("SET LOCAL plan_cache_mode = force_custom_plan"))
+
+            exhausted = (
+                await session.scalars(
+                    select(ResearchWebEnrichmentTask).where(
+                        ResearchWebEnrichmentTask.run_id == run_id,
+                        ResearchWebEnrichmentTask.attempts >= ResearchWebEnrichmentTask.max_attempts,
+                        ResearchWebEnrichmentTask.status.in_(
+                            ("pending_web", "failed_retryable", "running")
+                        ),
+                        (ResearchWebEnrichmentTask.lease_until.is_(None)
+                         | (ResearchWebEnrichmentTask.lease_until <= current_time)),
+                        *(
+                            [ResearchWebEnrichmentTask.task_key.in_(set(task_keys))]
+                            if task_keys is not None
+                            else []
+                        ),
+                    )
+                )
+            ).all()
+            if use_custom_exhaustion_plan:
+                await session.execute(
+                    text("SELECT set_config('plan_cache_mode', :mode, true)"),
+                    {"mode": previous_plan_mode},
+                )
             found_exhausted = False
             for task in exhausted:
                 found_exhausted = True

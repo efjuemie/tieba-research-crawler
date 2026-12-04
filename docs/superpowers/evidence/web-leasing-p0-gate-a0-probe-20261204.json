@@ -1,0 +1,582 @@
+{
+  "actual_exhaustion_sql": "SELECT research_web_enrichment_task.task_key, research_web_enrichment_task.run_id, research_web_enrichment_task.target_type, research_web_enrichment_task.target_id, research_web_enrichment_task.tid, research_web_enrichment_task.pid, research_web_enrichment_task.cid, research_web_enrichment_task.parent_post_pid, research_web_enrichment_task.author_user_id, research_web_enrichment_task.author_portrait, research_web_enrichment_task.fid, research_web_enrichment_task.requested_fields_json, research_web_enrichment_task.field_statuses_json, research_web_enrichment_task.target_observed_at, research_web_enrichment_task.scope_generation, research_web_enrichment_task.parent_scope_generation, research_web_enrichment_task.priority, research_web_enrichment_task.status, research_web_enrichment_task.attempts, research_web_enrichment_task.max_attempts, research_web_enrichment_task.last_error_type, research_web_enrichment_task.last_error, research_web_enrichment_task.next_retry_at, research_web_enrichment_task.lease_token, research_web_enrichment_task.lease_owner, research_web_enrichment_task.lease_until, research_web_enrichment_task.leased_at, research_web_enrichment_task.lease_generation, research_web_enrichment_task.last_diagnostics_json, research_web_enrichment_task.identity_verified, research_web_enrichment_task.identity_reason, research_web_enrichment_task.created_at, research_web_enrichment_task.updated_at, research_web_enrichment_task.completed_at \nFROM research_web_enrichment_task \nWHERE research_web_enrichment_task.run_id = $1::VARCHAR AND research_web_enrichment_task.attempts >= research_web_enrichment_task.max_attempts AND research_web_enrichment_task.status IN ($3::VARCHAR, $4::VARCHAR, $5::VARCHAR) AND (research_web_enrichment_task.lease_until IS NULL OR research_web_enrichment_task.lease_until <= $2::TIMESTAMP WITH TIME ZONE)",
+  "actual_parameters": [
+    "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+    "2026-12-03T17:02:23.364939+00:00",
+    "pending_web",
+    "failed_retryable",
+    "running"
+  ],
+  "arms": {
+    "auto": [
+      {
+        "backend_pid": 51524,
+        "call_index": 1,
+        "custom_plans": 1,
+        "elapsed_ms": 10.704,
+        "generic_plans": 0,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 2,
+        "custom_plans": 2,
+        "elapsed_ms": 0.623,
+        "generic_plans": 0,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 3,
+        "custom_plans": 3,
+        "elapsed_ms": 0.492,
+        "generic_plans": 0,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 4,
+        "custom_plans": 4,
+        "elapsed_ms": 0.432,
+        "generic_plans": 0,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 5,
+        "custom_plans": 5,
+        "elapsed_ms": 0.413,
+        "generic_plans": 0,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 6,
+        "custom_plans": 5,
+        "elapsed_ms": 671.011,
+        "generic_plans": 1,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 7,
+        "custom_plans": 5,
+        "elapsed_ms": 543.324,
+        "generic_plans": 2,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 8,
+        "custom_plans": 5,
+        "elapsed_ms": 530.718,
+        "generic_plans": 3,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 9,
+        "custom_plans": 5,
+        "elapsed_ms": 528.313,
+        "generic_plans": 4,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 10,
+        "custom_plans": 5,
+        "elapsed_ms": 544.054,
+        "generic_plans": 5,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "auto",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      }
+    ],
+    "force_custom_plan": [
+      {
+        "backend_pid": 51524,
+        "call_index": 1,
+        "custom_plans": 6,
+        "elapsed_ms": 0.672,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 2,
+        "custom_plans": 7,
+        "elapsed_ms": 0.581,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 3,
+        "custom_plans": 8,
+        "elapsed_ms": 0.549,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 4,
+        "custom_plans": 9,
+        "elapsed_ms": 0.53,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 5,
+        "custom_plans": 10,
+        "elapsed_ms": 0.484,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 6,
+        "custom_plans": 11,
+        "elapsed_ms": 0.465,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 7,
+        "custom_plans": 12,
+        "elapsed_ms": 0.43,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 8,
+        "custom_plans": 13,
+        "elapsed_ms": 0.422,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 9,
+        "custom_plans": 14,
+        "elapsed_ms": 0.403,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      },
+      {
+        "backend_pid": 51524,
+        "call_index": 10,
+        "custom_plans": 15,
+        "elapsed_ms": 0.387,
+        "generic_plans": 6,
+        "parameter_types": [
+          "character varying",
+          "timestamp with time zone",
+          "character varying",
+          "character varying",
+          "character varying"
+        ],
+        "plan_cache_mode": "force_custom_plan",
+        "prepared_name": "__asyncpg_stmt_9__",
+        "rows": 0
+      }
+    ]
+  },
+  "backend_pid": 51524,
+  "baseline_commit": "949fa6c96ec86c1786663d4aec9f128dc6bf01be",
+  "capture_count": 20,
+  "forced_plan_indexes": [
+    "ix_rwt_exhausted_sweep_p0"
+  ],
+  "identity": {
+    "data_directory_matches": true,
+    "database": "tieba_p0_index_lease_test",
+    "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+    "schema": "public",
+    "server_port": 55432
+  },
+  "index": {
+    "definition": "CREATE INDEX ix_rwt_exhausted_sweep_p0 ON public.research_web_enrichment_task USING btree (run_id, lease_until) WHERE ((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))",
+    "ready": true,
+    "size_bytes": 8192,
+    "valid": true
+  },
+  "libraries": {
+    "asyncpg": "0.32.0",
+    "python": "3.12.14",
+    "sqlalchemy": "2.1.8"
+  },
+  "mode_after_outer_rollback": {
+    "backend_pid": 51524,
+    "plan_cache_mode": "auto"
+  },
+  "mode_restored_before_savepoint_release": "auto",
+  "plan_cache_mode_initial": "auto",
+  "plans": {
+    "auto_after_call_10": {
+      "backend_pid": 51524,
+      "custom_plans_before_explain": 5,
+      "generic_plans_before_explain": 5,
+      "parameter_types": [
+        "character varying",
+        "timestamp with time zone",
+        "character varying",
+        "character varying",
+        "character varying"
+      ],
+      "plan": {
+        "Execution Time": 521.932,
+        "Plan": {
+          "Actual Loops": 1,
+          "Actual Rows": 0.0,
+          "Actual Startup Time": 521.917,
+          "Actual Total Time": 521.918,
+          "Alias": "research_web_enrichment_task",
+          "Async Capable": false,
+          "Disabled": false,
+          "Filter": "((attempts >= max_attempts) AND ((lease_until IS NULL) OR (lease_until <= $2)) AND ((status)::text = ANY ((ARRAY[$3, $4, $5])::text[])))",
+          "Index Cond": "((run_id)::text = ($1)::text)",
+          "Index Name": "ix_research_web_enrichment_task_run_id",
+          "Index Searches": 1,
+          "Local Dirtied Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Written Blocks": 0,
+          "Node Type": "Index Scan",
+          "Parallel Aware": false,
+          "Plan Rows": 35319,
+          "Plan Width": 1273,
+          "Relation Name": "research_web_enrichment_task",
+          "Rows Removed by Filter": 947926,
+          "Rows Removed by Index Recheck": 0,
+          "Scan Direction": "Forward",
+          "Shared Dirtied Blocks": 0,
+          "Shared Hit Blocks": 10,
+          "Shared Read Blocks": 73024,
+          "Shared Written Blocks": 0,
+          "Startup Cost": 0.42,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Total Cost": 42320.43,
+          "WAL Buffers Full": 0,
+          "WAL Bytes": 0,
+          "WAL FPI": 0,
+          "WAL Records": 0
+        },
+        "Planning": {
+          "Local Dirtied Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Written Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.17,
+        "Settings": {},
+        "Triggers": []
+      },
+      "plan_cache_mode": "auto",
+      "statement_md5": "04a01ce6713e6c66b21710595618c5c0"
+    },
+    "force_custom_after_call_10": {
+      "backend_pid": 51524,
+      "custom_plans_before_explain": 15,
+      "generic_plans_before_explain": 6,
+      "parameter_types": [
+        "character varying",
+        "timestamp with time zone",
+        "character varying",
+        "character varying",
+        "character varying"
+      ],
+      "plan": {
+        "Execution Time": 0.012,
+        "Plan": {
+          "Actual Loops": 1,
+          "Actual Rows": 0.0,
+          "Actual Startup Time": 0.004,
+          "Actual Total Time": 0.004,
+          "Alias": "research_web_enrichment_task",
+          "Async Capable": false,
+          "Disabled": false,
+          "Exact Heap Blocks": 0,
+          "Filter": "((lease_until IS NULL) OR (lease_until <= '2026-12-04 01:02:23.364939+08'::timestamp with time zone))",
+          "Local Dirtied Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Written Blocks": 0,
+          "Lossy Heap Blocks": 0,
+          "Node Type": "Bitmap Heap Scan",
+          "Parallel Aware": false,
+          "Plan Rows": 208838,
+          "Plan Width": 1273,
+          "Plans": [
+            {
+              "Actual Loops": 1,
+              "Actual Rows": 0.0,
+              "Actual Startup Time": 0.001,
+              "Actual Total Time": 0.001,
+              "Async Capable": false,
+              "Disabled": false,
+              "Index Cond": "((run_id)::text = '43f340ad-66c4-493f-91c7-fc5612b5b93f'::text)",
+              "Index Name": "ix_rwt_exhausted_sweep_p0",
+              "Index Searches": 1,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Bitmap Index Scan",
+              "Parallel Aware": false,
+              "Parent Relationship": "Outer",
+              "Plan Rows": 208838,
+              "Plan Width": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 2,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 0.0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 4.13,
+              "WAL Buffers Full": 0,
+              "WAL Bytes": 0,
+              "WAL FPI": 0,
+              "WAL Records": 0
+            }
+          ],
+          "Recheck Cond": "(((run_id)::text = '43f340ad-66c4-493f-91c7-fc5612b5b93f'::text) AND (attempts >= max_attempts) AND ((status)::text = ANY ('{pending_web,failed_retryable,running}'::text[])))",
+          "Relation Name": "research_web_enrichment_task",
+          "Rows Removed by Filter": 0,
+          "Rows Removed by Index Recheck": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Hit Blocks": 2,
+          "Shared Read Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Startup Cost": 56.34,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Total Cost": 87088.41,
+          "WAL Buffers Full": 0,
+          "WAL Bytes": 0,
+          "WAL FPI": 0,
+          "WAL Records": 0
+        },
+        "Planning": {
+          "Local Dirtied Blocks": 0,
+          "Local Hit Blocks": 0,
+          "Local Read Blocks": 0,
+          "Local Written Blocks": 0,
+          "Shared Dirtied Blocks": 0,
+          "Shared Hit Blocks": 1,
+          "Shared Read Blocks": 0,
+          "Shared Written Blocks": 0,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        "Planning Time": 0.135,
+        "Settings": {
+          "plan_cache_mode": "force_custom_plan"
+        },
+        "Triggers": []
+      },
+      "plan_cache_mode": "force_custom_plan",
+      "statement_md5": "04a01ce6713e6c66b21710595618c5c0",
+      "used_indexes": [
+        "ix_rwt_exhausted_sweep_p0"
+      ]
+    }
+  },
+  "query_fingerprint": {
+    "compiled_md5": "04a01ce6713e6c66b21710595618c5c0",
+    "compiled_parameter_count": 5,
+    "matches_previous_five_bind_sql": true,
+    "previous_actual_sql_md5": "04a01ce6713e6c66b21710595618c5c0"
+  },
+  "search_path": "\"$user\", public",
+  "snapshot": {
+    "hard_cutoff": null,
+    "limit": 1,
+    "newest_first": false,
+    "now": "2026-12-03T17:02:23.364939+00:00",
+    "prioritize_comments": true,
+    "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+    "soft_cutoff_year": 2021,
+    "task_keys": null
+  },
+  "stage": "A0 indexed clone same-connection bound-status probe"
+}

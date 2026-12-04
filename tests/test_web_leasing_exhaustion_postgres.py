@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
@@ -9,7 +10,8 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import Column, MetaData, PrimaryKeyConstraint, Table, event, func, select, text
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from tiebameow.models.orm import Thread
 
 from src.core.models import ResearchRun
@@ -21,7 +23,9 @@ _CLONE_PORT = 55432
 
 
 @pytest.mark.asyncio
-async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_scope():
+async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_scope(
+    monkeypatch,
+):
     database_url = os.environ.get("TIEBA_P0_LEASE_TEST_DATABASE_URL")
     if not database_url:
         pytest.skip("set TIEBA_P0_LEASE_TEST_DATABASE_URL to the isolated P0 clone")
@@ -40,8 +44,20 @@ async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_
     before = now - timedelta(seconds=1)
     after = now + timedelta(minutes=1)
     run_ids = ("p0-exhaust-baseline", "p0-exhaust-indexed")
+    control_run_id = "p0-exhaust-force-generic"
+    error_run_id = "p0-exhaust-control-error"
+    cancel_run_id = "p0-exhaust-control-cancel"
+    restore_error_run_id = "p0-exhaust-control-restore-error"
+    seeded_run_ids = (
+        *run_ids,
+        control_run_id,
+        error_run_id,
+        cancel_run_id,
+        restore_error_run_id,
+    )
     task_cases = (
         ("max_pending_null", "pending_web", 3, 3, None, None, "old-pending"),
+        ("reaches_max_pending", "pending_web", 2, 3, None, None, "reaches-max"),
         ("max_retry_expired", "failed_retryable", 3, 3, before, "preserve-me", "old-retry"),
         ("max_running_expired", "running", 3, 3, before, None, "old-running"),
         ("max_running_future", "running", 3, 3, after, "future-running", "old-future"),
@@ -50,7 +66,10 @@ async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_
         ("other_status_at_max", "completed", 3, 3, None, "completed", "old-completed"),
         ("unselected_expired", "pending_web", 3, 3, None, "unselected", "old-unselected"),
     )
-    scoped_case_names = {case[0] for case in task_cases} - {"unselected_expired"}
+    scoped_case_names = {case[0] for case in task_cases} - {
+        "unselected_expired",
+        "reaches_max_pending",
+    }
     admin_engine = create_async_engine(
         database_url,
         connect_args={"server_settings": {"statement_timeout": "10000", "lock_timeout": "5000"}},
@@ -125,9 +144,9 @@ async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_
                     forums_json=[7654321],
                     status="completed",
                 )
-                for run_id in run_ids
+                for run_id in seeded_run_ids
             )
-            for run_id in run_ids:
+            for run_id in seeded_run_ids:
                 for name, status, attempts, max_attempts, lease_until, last_error_type, error in task_cases:
                     task_key = f"{run_id}:{name}"
                     session.add(
@@ -164,11 +183,19 @@ async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_
             f"{run_id}:{name}" for run_id in run_ids for name in sorted(scoped_case_names)
         )
         exhaustion_sql = []
+        plan_control_sql = []
 
         def capture_exhaustion(_conn, _cursor, statement, parameters, _context, _executemany):
             lowered = " ".join(statement.lower().split())
             if lowered.startswith("select") and "research_web_enrichment_task" in lowered:
                 exhaustion_sql.append((lowered, parameters))
+            if "plan_cache_mode" in lowered or "set_config" in lowered:
+                plan_control_sql.append(lowered)
+
+        def capture_plan_control(_conn, _cursor, statement, _parameters, _context, _executemany):
+            lowered = " ".join(statement.lower().split())
+            if "plan_cache_mode" in lowered or "set_config" in lowered:
+                plan_control_sql.append(lowered)
 
         event.listen(schema_engine.sync_engine, "before_cursor_execute", capture_exhaustion)
         try:
@@ -202,6 +229,284 @@ async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_
                 task_keys=tuple(key for key in scoped_keys if key.startswith(f"{run_ids[1]}:")),
             )
             assert indexed_leases == []
+            assert plan_control_sql == []
+
+            control_engine = create_async_engine(
+                database_url,
+                pool_size=1,
+                max_overflow=0,
+                connect_args={
+                    "server_settings": {
+                        "statement_timeout": "10000",
+                        "lock_timeout": "5000",
+                        "search_path": schema,
+                    }
+                },
+            )
+            event.listen(control_engine.sync_engine, "before_cursor_execute", capture_plan_control)
+            try:
+                async with control_engine.connect() as connection:
+                    outer = await connection.begin()
+                    await connection.execute(
+                        text("SET LOCAL plan_cache_mode = force_generic_plan")
+                    )
+                    before_pid, before_mode = (
+                        await connection.execute(
+                            text("SELECT pg_backend_pid(), current_setting('plan_cache_mode')")
+                        )
+                    ).one()
+                    assert before_mode == "force_generic_plan"
+                    control_sessions = async_sessionmaker(
+                        bind=connection,
+                        expire_on_commit=False,
+                        join_transaction_mode="create_savepoint",
+                    )
+                    control_start = len(plan_control_sql)
+                    control_leases = await lease_web_enrichment_tasks(
+                        control_sessions,
+                        control_run_id,
+                        "force-generic-worker",
+                        now=now,
+                        task_keys=tuple(
+                            f"{control_run_id}:{name}"
+                            for name in sorted(scoped_case_names | {"reaches_max_pending"})
+                        ),
+                        force_exhaustion_custom_plan=True,
+                    )
+                    assert len(control_leases) == 1
+                    assert control_leases[0].task_key == f"{control_run_id}:reaches_max_pending"
+                    assert control_leases[0].lease_generation == 3
+                    control_delta = plan_control_sql[control_start:]
+                    assert len(control_delta) == 3, control_delta
+                    assert "current_setting('plan_cache_mode')" in control_delta[0]
+                    assert control_delta[1].startswith("set local plan_cache_mode")
+                    assert "set_config('plan_cache_mode'" in control_delta[2]
+                    after_pid, after_mode = (
+                        await connection.execute(
+                            text("SELECT pg_backend_pid(), current_setting('plan_cache_mode')")
+                        )
+                    ).one()
+                    assert (after_pid, after_mode) == (before_pid, before_mode)
+                    reached_max = (
+                        await connection.execute(
+                            text(
+                                "SELECT status, attempts, lease_generation, lease_until, lease_token "
+                                "FROM research_web_enrichment_task WHERE task_key = :task_key"
+                            ),
+                            {"task_key": f"{control_run_id}:reaches_max_pending"},
+                        )
+                    ).one()
+                    assert reached_max[0:3] == ("running", 3, 3)
+                    assert reached_max[3] > now
+                    assert reached_max[4] == control_leases[0].lease_token
+                    assert await connection.scalar(
+                        text(
+                            "SELECT status FROM research_web_enrichment_attempt "
+                            "WHERE task_key = :task_key AND lease_generation = 3"
+                        ),
+                        {"task_key": f"{control_run_id}:reaches_max_pending"},
+                    ) == "running"
+                    await outer.commit()
+                    pooled_pid, pooled_mode = (
+                        await connection.execute(
+                            text("SELECT pg_backend_pid(), current_setting('plan_cache_mode')")
+                        )
+                    ).one()
+                    assert pooled_pid == before_pid
+                    assert pooled_mode == "auto"
+                    await connection.rollback()
+
+                async with control_engine.connect() as pooled:
+                    pooled_pid, pooled_mode = (
+                        await pooled.execute(
+                            text("SELECT pg_backend_pid(), current_setting('plan_cache_mode')")
+                        )
+                    ).one()
+                    assert (pooled_pid, pooled_mode) == (before_pid, "auto")
+                    await pooled.rollback()
+
+                def is_exhaustion_statement(statement):
+                    lowered = " ".join(str(statement).lower().split())
+                    return (
+                        "research_web_enrichment_task" in lowered
+                        and "max_attempts" in lowered
+                        and ">=" in lowered
+                    )
+
+                original_scalars = AsyncSession.scalars
+                original_execute = AsyncSession.execute
+
+                async def assert_failed_path(run_id, failure_kind):
+                    async with control_engine.connect() as connection:
+                        outer = await connection.begin()
+                        await connection.execute(
+                            text("SET LOCAL plan_cache_mode = force_generic_plan")
+                        )
+                        before_pid, before_mode = (
+                            await connection.execute(
+                                text("SELECT pg_backend_pid(), current_setting('plan_cache_mode')")
+                            )
+                        ).one()
+                        assert before_mode == "force_generic_plan"
+                        failure_sessions = async_sessionmaker(
+                            bind=connection,
+                            expire_on_commit=False,
+                            join_transaction_mode="create_savepoint",
+                        )
+                        control_start = len(plan_control_sql)
+
+                        if failure_kind == "sql_error":
+                            async def fail_exhaustion(self, statement, *args, **kwargs):
+                                if is_exhaustion_statement(statement):
+                                    await self.execute(text("SELECT 1 / 0"))
+                                return await original_scalars(self, statement, *args, **kwargs)
+
+                            with monkeypatch.context() as patch:
+                                patch.setattr(AsyncSession, "scalars", fail_exhaustion)
+                                with pytest.raises(DBAPIError):
+                                    await lease_web_enrichment_tasks(
+                                        failure_sessions,
+                                        run_id,
+                                        f"{failure_kind}-worker",
+                                        now=now,
+                                        task_keys=tuple(
+                                            f"{run_id}:{name}"
+                                            for name in sorted(
+                                                scoped_case_names | {"reaches_max_pending"}
+                                            )
+                                        ),
+                                        force_exhaustion_custom_plan=True,
+                                    )
+                        elif failure_kind == "cancel":
+                            entered = asyncio.Event()
+
+                            async def cancel_at_exhaustion(self, statement, *args, **kwargs):
+                                if is_exhaustion_statement(statement):
+                                    entered.set()
+                                    await asyncio.Future()
+                                return await original_scalars(self, statement, *args, **kwargs)
+
+                            with monkeypatch.context() as patch:
+                                patch.setattr(AsyncSession, "scalars", cancel_at_exhaustion)
+                                task = asyncio.create_task(
+                                    lease_web_enrichment_tasks(
+                                        failure_sessions,
+                                        run_id,
+                                        f"{failure_kind}-worker",
+                                        now=now,
+                                        task_keys=tuple(
+                                            f"{run_id}:{name}"
+                                            for name in sorted(
+                                                scoped_case_names | {"reaches_max_pending"}
+                                            )
+                                        ),
+                                        force_exhaustion_custom_plan=True,
+                                    )
+                                )
+                                await asyncio.wait_for(entered.wait(), timeout=5)
+                                task.cancel()
+                                with pytest.raises(asyncio.CancelledError):
+                                    await task
+                        else:
+                            async def fail_restore(self, statement, *args, **kwargs):
+                                if "set_config('plan_cache_mode'" in str(statement).lower():
+                                    raise RuntimeError("injected plan mode restore failure")
+                                return await original_execute(self, statement, *args, **kwargs)
+
+                            with monkeypatch.context() as patch:
+                                patch.setattr(AsyncSession, "execute", fail_restore)
+                                with pytest.raises(
+                                    RuntimeError, match="injected plan mode restore failure"
+                                ):
+                                    await lease_web_enrichment_tasks(
+                                        failure_sessions,
+                                        run_id,
+                                        f"{failure_kind}-worker",
+                                        now=now,
+                                        task_keys=tuple(
+                                            f"{run_id}:{name}"
+                                            for name in sorted(
+                                                scoped_case_names | {"reaches_max_pending"}
+                                            )
+                                        ),
+                                        force_exhaustion_custom_plan=True,
+                                    )
+
+                        control_delta = plan_control_sql[control_start:]
+                        assert len(control_delta) == 2, control_delta
+                        assert "current_setting('plan_cache_mode')" in control_delta[0]
+                        assert control_delta[1].startswith("set local plan_cache_mode")
+                        assert all("set_config" not in statement for statement in control_delta)
+                        after_pid, after_mode = (
+                            await connection.execute(
+                                text("SELECT pg_backend_pid(), current_setting('plan_cache_mode')")
+                            )
+                        ).one()
+                        assert (after_pid, after_mode) == (before_pid, before_mode)
+                        await outer.rollback()
+                        rollback_pid, rollback_mode = (
+                            await connection.execute(
+                                text("SELECT pg_backend_pid(), current_setting('plan_cache_mode')")
+                            )
+                        ).one()
+                        assert (rollback_pid, rollback_mode) == (before_pid, "auto")
+                        await connection.rollback()
+
+                    async with control_engine.connect() as pooled:
+                        pooled_pid, pooled_mode = (
+                            await pooled.execute(
+                                text("SELECT pg_backend_pid(), current_setting('plan_cache_mode')")
+                            )
+                        ).one()
+                        assert (pooled_pid, pooled_mode) == (before_pid, "auto")
+                        await pooled.rollback()
+
+                await assert_failed_path(error_run_id, "sql_error")
+                await assert_failed_path(cancel_run_id, "cancel")
+                await assert_failed_path(restore_error_run_id, "restore_error")
+
+                async with sessions() as session:
+                    for run_id in (error_run_id, cancel_run_id, restore_error_run_id):
+                        unchanged = await session.get(
+                            ResearchWebEnrichmentTask, f"{run_id}:max_pending_null"
+                        )
+                        assert unchanged is not None
+                        assert (
+                            unchanged.status,
+                            unchanged.attempts,
+                            unchanged.last_error_type,
+                            unchanged.updated_at,
+                            unchanged.completed_at,
+                        ) == ("pending_web", 3, None, before, None)
+                        assert await session.scalar(
+                            select(func.count())
+                            .select_from(ResearchWebEnrichmentAttempt)
+                            .where(ResearchWebEnrichmentAttempt.task_key == unchanged.task_key)
+                        ) == 0
+                        unleased = await session.get(
+                            ResearchWebEnrichmentTask, f"{run_id}:reaches_max_pending"
+                        )
+                        assert unleased is not None
+                        assert (
+                            unleased.status,
+                            unleased.attempts,
+                            unleased.lease_generation,
+                            unleased.lease_token,
+                            unleased.updated_at,
+                        ) == ("pending_web", 2, 2, None, before)
+                        assert await session.scalar(
+                            select(func.count())
+                            .select_from(ResearchWebEnrichmentAttempt)
+                            .where(
+                                ResearchWebEnrichmentAttempt.task_key == unleased.task_key,
+                                ResearchWebEnrichmentAttempt.lease_generation == 3,
+                            )
+                        ) == 0
+            finally:
+                event.remove(
+                    control_engine.sync_engine, "before_cursor_execute", capture_plan_control
+                )
+                await control_engine.dispose()
         finally:
             event.remove(schema_engine.sync_engine, "before_cursor_execute", capture_exhaustion)
 
@@ -252,7 +557,17 @@ async def test_pg_exhaustion_sweep_matches_with_partial_index_and_respects_task_
                 )
             assert snapshots[0] == snapshots[1]
             assert (
-                await session.scalar(select(func.count()).select_from(ResearchWebEnrichmentAttempt))
+                    await session.scalar(
+                        select(func.count())
+                        .select_from(ResearchWebEnrichmentAttempt)
+                        .where(
+                            ResearchWebEnrichmentAttempt.task_key.in_(
+                                f"{run_id}:{case[0]}"
+                                for run_id in run_ids
+                                for case in task_cases
+                            )
+                        )
+                    )
                 == 0
             )
 

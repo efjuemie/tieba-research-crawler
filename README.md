@@ -109,6 +109,8 @@ uv run python main.py --mode backfill --resume --run-id YOUR_RUN_ID
 
 网页补采 worker 会以 `WEB worker timing` INFO 日志定期输出阶段耗时、候选/耗尽查询耗时和固定类别计数。统计只保留最近 256 个周期，每分钟或 worker 结束时汇总；日志不包含 run/task 标识，也不会为计时额外查询数据库。`lease_total` 已包含候选与耗尽查询及事务退出时间，重叠阶段不可相加。
 
+耗尽任务清理另有一个显式、默认关闭的 PostgreSQL 计划缓存实验参数：lease_web_enrichment_tasks(force_exhaustion_custom_plan=True) 只在该次调用的耗尽清理查询周围临时使用 force_custom_plan，并在成功后恢复调用前的 plan_cache_mode；关闭时和 SQLite 路径不发送这些控制 SQL。它目前没有接入 live/drain worker 或配置文件，现有 worker 默认仍关闭。启用路径每次调用增加 3 条计划模式控制 SQL；性能证据已把这些成本计入有效耗尽时间和完整领取耗时。此入口仅在隔离 PostgreSQL 克隆验证，不能视为生产切换批准。详见 [P0 修复验证报告](docs/superpowers/reports/web-leasing-p0-repair-20261204.md)。
+
 只排空已有 run 的详情待办，不继续发现主题：
 
 ```sh

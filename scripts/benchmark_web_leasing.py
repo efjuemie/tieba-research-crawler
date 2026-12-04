@@ -32,6 +32,10 @@ from src.research.models import (  # noqa: E402
 from src.research.web_fallback.tasks import (  # noqa: E402
     lease_web_enrichment_tasks,
 )
+from src.research.web_fallback.timing import (  # noqa: E402
+    WebWorkerTiming,
+    _active_timing,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -246,6 +250,22 @@ def _row_summary(rows: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def _inside_business_digest(rows: Mapping[str, Any], leases: Sequence[Any]) -> str:
+    normalized = copy.deepcopy(dict(rows))
+    selected = {lease.task_key: lease.lease_generation for lease in leases}
+    for row in normalized["tasks"]:
+        if row["task_key"] in selected:
+            for field in ("lease_token", "lease_owner"):
+                if field in row:
+                    row[field] = "<active-lease>"
+    for row in normalized["attempts"]:
+        if selected.get(row["task_key"]) == row["lease_generation"]:
+            for field in ("lease_token", "lease_owner"):
+                if field in row:
+                    row[field] = "<active-lease>"
+    return _row_digest(normalized)
+
+
 async def _committed_snapshot(engine: AsyncEngine, task_keys: Sequence[str]) -> dict[str, Any]:
     async with engine.connect() as connection:
         transaction = await connection.begin()
@@ -296,6 +316,14 @@ async def _exhausted_task_keys(
 
 def _classify_statement(statement: str) -> str:
     normalized = " ".join(statement.upper().split())
+    if normalized.startswith(
+        (
+            "SET LOCAL PLAN_CACHE_MODE",
+            "SELECT CURRENT_SETTING('PLAN_CACHE_MODE')",
+            "SELECT SET_CONFIG('PLAN_CACHE_MODE'",
+        )
+    ):
+        return "plan_control"
     if (
         normalized.startswith("SELECT")
         and "ATTEMPTS >= " in normalized
@@ -434,12 +462,26 @@ async def run_sample(
     current_time = now.astimezone(UTC)
     cutoff = cutoff_for_year(2021)
     tracker: dict[str, Any] = {
-        "timings_ms": {"candidate": 0.0, "exhaustion": 0.0, "write": 0.0, "other": 0.0},
-        "queries": {"candidate": 0, "exhaustion": 0, "write": 0, "other": 0, "total": 0},
+        "timings_ms": {
+            "candidate": 0.0,
+            "exhaustion": 0.0,
+            "write": 0.0,
+            "plan_control": 0.0,
+            "other": 0.0,
+        },
+        "queries": {
+            "candidate": 0,
+            "exhaustion": 0,
+            "write": 0,
+            "plan_control": 0,
+            "other": 0,
+            "total": 0,
+        },
     }
     selected_keys: list[str] = []
     leases: list[Any] = []
     total_ms = 0.0
+    effective_exhaustion_ms: float | None = None
     listeners: tuple[Any, Any] | None = None
     prepared_plan_diagnostic: dict[str, Any] | None = None
     async with engine.connect() as connection:
@@ -458,12 +500,16 @@ async def run_sample(
             )
             connection.sync_connection.info["_p0_benchmark_tracker"] = tracker
             listeners = _attach_timing(engine, tracker, captured_sql)
+            worker_id = f"p0-benchmark-{sample_index}"
             started = time.perf_counter()
+            worker_timing = WebWorkerTiming()
+            worker_timing.start_cycle()
+            timing_token = _active_timing.set(worker_timing)
             try:
                 leases = await lease_fn(
                     maker,
                     run_id,
-                    worker_id=f"p0-benchmark-{sample_index}",
+                    worker_id=worker_id,
                     limit=1,
                     task_keys=None,
                     now=current_time,
@@ -474,9 +520,17 @@ async def run_sample(
                 total_ms = (time.perf_counter() - started) * 1000
                 selected_keys = [lease.task_key for lease in leases]
             finally:
-                connection.sync_connection.info.pop("_p0_benchmark_tracker", None)
-                _detach_timing(engine, listeners)
-                listeners = None
+                try:
+                    if worker_timing.current is not None:
+                        effective_exhaustion_ms = worker_timing.current["durations_ms"].get(
+                            "exhaustion"
+                        )
+                    worker_timing.finish_cycle("completed")
+                finally:
+                    _active_timing.reset(timing_token)
+                    connection.sync_connection.info.pop("_p0_benchmark_tracker", None)
+                    _detach_timing(engine, listeners)
+                    listeners = None
 
             tracked_keys = [*selected_keys, *exhausted_keys]
             inside = await _rows_for_keys(connection, tracked_keys)
@@ -484,6 +538,8 @@ async def run_sample(
             inside_attempts = {
                 (row["task_key"], row["lease_generation"]): row for row in inside["attempts"]
             }
+            if len(inside_attempts) != len(inside["attempts"]):
+                raise RuntimeError("duplicate task/generation attempt rows were observed")
             for lease in leases:
                 task_row = inside_tasks.get(lease.task_key)
                 attempt_row = inside_attempts.get((lease.task_key, lease.lease_generation))
@@ -491,12 +547,14 @@ async def run_sample(
                     task_row is None
                     or task_row["status"] != "running"
                     or task_row["lease_token"] != lease.lease_token
+                    or task_row["lease_owner"] != worker_id
                     or attempt_row is None
                     or attempt_row["status"] != "running"
                 ):
                     raise RuntimeError("lease task/attempt was not written inside the savepoint")
             if any(inside_tasks.get(key, {}).get("status") != "failed_final" for key in exhausted_keys):
                 raise RuntimeError("exhausted task state did not match the original cleanup behavior")
+            inside_business_digest = _inside_business_digest(inside, leases)
 
             if inspect_prepared_plan:
                 statements = [
@@ -539,10 +597,16 @@ async def run_sample(
         "task_key_filter_count": None,
         "rows": len(selected_keys),
         "selected_key_set_sha256": selected_digest,
+        "inside_business_state_sha256": inside_business_digest,
         "exhausted_key_count": len(exhausted_keys),
         "exhausted_key_set_sha256": exhausted_digest,
         "candidate_ms": round(tracker["timings_ms"]["candidate"], 3),
         "exhaustion_query_ms": round(tracker["timings_ms"]["exhaustion"], 3),
+        "exhaustion_effective_ms": (
+            round(effective_exhaustion_ms, 3) if effective_exhaustion_ms is not None else None
+        ),
+        "plan_control_queries": tracker["queries"]["plan_control"],
+        "plan_control_ms": round(tracker["timings_ms"]["plan_control"], 3),
         "write_ms": round(tracker["timings_ms"]["write"], 3),
         "other_sql_ms": round(tracker["timings_ms"]["other"], 3),
         "query_counts": tracker["queries"],
@@ -684,6 +748,11 @@ async def run_interleaved(
         and len({sample["selected_key_set_sha256"] for sample in group}) == 1
         for group in pair_groups.values()
     )
+    pair_business_states_match = all(
+        len(group) == len(strategies)
+        and len({sample["inside_business_state_sha256"] for sample in group}) == 1
+        for group in pair_groups.values()
+    )
     all_rollback_match = all(
         sample["rollback"]["exact_rows_match_before_snapshot"] for sample in samples
     )
@@ -698,6 +767,15 @@ async def run_interleaved(
             "exhaustion_query_ms": summarize(
                 [sample for sample in samples if sample["strategy"] == strategy],
                 "exhaustion_query_ms",
+            ),
+            "exhaustion_effective_ms": summarize(
+                [sample for sample in samples if sample["strategy"] == strategy],
+                "exhaustion_effective_ms",
+            ),
+            "plan_control_query_count": sum(
+                sample["plan_control_queries"]
+                for sample in samples
+                if sample["strategy"] == strategy
             ),
         }
         for strategy in strategies
@@ -718,6 +796,7 @@ async def run_interleaved(
         "run_counts_match": counts_match,
         "all_exact_rollback_checks_match": all_rollback_match,
         "all_pair_selected_keys_match": pair_keys_match,
+        "all_pair_inside_business_states_match": pair_business_states_match,
         "summary_by_strategy": by_strategy,
         "samples": samples,
     }
