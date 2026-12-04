@@ -214,6 +214,8 @@ class WebFallbackConfig(BaseModel):
 
     browser_profile: str = "data/web-fallback-profile"
     web_parent_batch_enabled: bool = False
+    force_exhaustion_custom_plan: bool = False
+    use_ip_only_index_guard: bool = False
     max_pages: int = Field(default=1, ge=1, le=10)
     max_expansions: int = Field(default=10, ge=0, le=10)
     timeout_seconds: float = Field(default=90.0, gt=0, le=120)

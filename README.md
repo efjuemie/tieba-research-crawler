@@ -109,9 +109,7 @@ uv run python main.py --mode backfill --resume --run-id YOUR_RUN_ID
 
 网页补采 worker 会以 `WEB worker timing` INFO 日志定期输出阶段耗时、候选/耗尽查询耗时和固定类别计数。统计只保留最近 256 个周期，每分钟或 worker 结束时汇总；日志不包含 run/task 标识，也不会为计时额外查询数据库。`lease_total` 已包含候选与耗尽查询及事务退出时间，重叠阶段不可相加。
 
-耗尽任务清理另有一个显式、默认关闭的 PostgreSQL 计划缓存实验参数：lease_web_enrichment_tasks(force_exhaustion_custom_plan=True) 只在该次调用的耗尽清理查询周围临时使用 force_custom_plan，并在成功后恢复调用前的 plan_cache_mode；关闭时和 SQLite 路径不发送这些控制 SQL。它目前没有接入 live/drain worker 或配置文件，现有 worker 默认仍关闭。启用路径每次调用增加 3 条计划模式控制 SQL；性能证据已把这些成本计入有效耗尽时间和完整领取耗时。此入口仅在隔离 PostgreSQL 克隆验证，不能视为生产切换批准。详见 [P0 修复验证报告](docs/superpowers/reports/web-leasing-p0-repair-20261204.md)。
-
-同一 lease 函数还有默认关闭的实验参数 `use_ip_only_index_guard=False`，仅在隔离 PG clone 验证 B1 的 IP-only 部分索引；它不创建索引，标准 live/drain 调用没有传参，当前没有 CLI 或配置项可直接开启。隔离克隆上 30 对验证的完整领取 p50/p95 降低 37.6%/33.4%，但 candidate p95 仍为 2.25 秒，整体 1 秒目标未达到；没有生产切换。未来部署需另行授权最小调用接线。可选手动索引 SQL 仅作为参考，不接入迁移或 startup，见 [验证报告](docs/superpowers/reports/web-leasing-p0-repair-20261204.md)。
+WEB lease 有两个可选 PostgreSQL 优化项，均在 `[web_fallback]` 和环境变量中默认关闭：`force_exhaustion_custom_plan` / `WEB_FALLBACK__FORCE_EXHAUSTION_CUSTOM_PLAN` 使用经隔离克隆验证的耗尽索引；`use_ip_only_index_guard` / `WEB_FALLBACK__USE_IP_ONLY_INDEX_GUARD` 使用经隔离克隆验证的 IP-only 部分索引。live worker、其最终 drain 和 `drain-pending` 命令会读取这些设置；手动 `field-backfill` 不读取。关闭时保持原路径。启用前必须确认对应索引已由单独授权的人工 DDL 创建且 `valid`/`ready` 均为真；程序不创建索引，也不在迁移或启动时改数据库。2026-12-04 的生产只读检查发现这两个索引均不存在，因此当前配置示例保持 `false`。改设置只影响新启动的进程，不会热更新当前 worker。详见[可选索引 DDL](scripts/sql/web_lease_p0r_indexes.sql)与[P0 修复验证报告](docs/superpowers/reports/web-leasing-p0-repair-20261204.md)。隔离克隆上 B 的 30 对验证完整领取 p50/p95 降低 37.6%/33.4%，但 candidate p95 仍为 2.25 秒，整体 1 秒目标未达到；结果不能代表生产库性能。
 
 只排空已有 run 的详情待办，不继续发现主题：
 

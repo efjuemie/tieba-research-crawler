@@ -544,6 +544,8 @@ async def _lease_one_web_task(
     prioritize_comments: bool = False,
     lease_seconds: int | None = None,
     newest_first: bool = False,
+    force_exhaustion_custom_plan: bool = False,
+    use_ip_only_index_guard: bool = False,
 ):
     extra_kwargs: dict[str, Any] = {}
     if min_thread_create_time is not None:
@@ -556,6 +558,10 @@ async def _lease_one_web_task(
         extra_kwargs["lease_seconds"] = lease_seconds
     if newest_first:
         extra_kwargs["newest_first"] = True
+    if force_exhaustion_custom_plan:
+        extra_kwargs["force_exhaustion_custom_plan"] = True
+    if use_ip_only_index_guard:
+        extra_kwargs["use_ip_only_index_guard"] = True
     for run_id in run_ids:
         leases = await lease_web_enrichment_tasks(
             sessions,
@@ -855,6 +861,8 @@ async def drain_pending_web_enrichment(
     prioritize_comments: bool = False,
     newest_first: bool = False,
     min_ip_create_time: datetime | None = None,
+    force_exhaustion_custom_plan: bool = False,
+    use_ip_only_index_guard: bool = False,
 ) -> WebWorkerSummary:
     """Drain durable web tasks across runs using one caller-owned provider."""
     normalized_run_ids = await _snapshot_run_ids(run_ids)
@@ -880,6 +888,10 @@ async def drain_pending_web_enrichment(
         lease_kwargs["prioritize_comments"] = True
     if newest_first:
         lease_kwargs["newest_first"] = True
+    if force_exhaustion_custom_plan:
+        lease_kwargs["force_exhaustion_custom_plan"] = True
+    if use_ip_only_index_guard:
+        lease_kwargs["use_ip_only_index_guard"] = True
 
     while normalized_run_ids and not (stop_event is not None and stop_event.is_set()):
         timing = current_web_worker_timing()
@@ -1162,6 +1174,10 @@ async def run_live_web_fallback_worker(
         lease_kwargs["prioritize_comments"] = True
     if newest_first:
         lease_kwargs["newest_first"] = True
+    if getattr(browser_config, "force_exhaustion_custom_plan", False):
+        lease_kwargs["force_exhaustion_custom_plan"] = True
+    if getattr(browser_config, "use_ip_only_index_guard", False):
+        lease_kwargs["use_ip_only_index_guard"] = True
     drain_kwargs = dict(lease_kwargs)
     if min_ip_create_time is not None:
         drain_kwargs["min_ip_create_time"] = min_ip_create_time

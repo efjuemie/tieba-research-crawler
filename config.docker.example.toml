@@ -170,6 +170,9 @@ depth = 3
 browser_profile = "data/web-fallback-profile"
 # 同一 run 的同一父楼下，重用已验证的自然响应快照；默认关闭。
 web_parent_batch_enabled = false
+# PostgreSQL P0 lease options; keep off until their matching indexes are verified.
+force_exhaustion_custom_plan = false
+use_ip_only_index_guard = false
 max_pages = 1
 max_expansions = 10
 timeout_seconds = 90.0

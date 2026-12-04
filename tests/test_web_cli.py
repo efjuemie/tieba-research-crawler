@@ -306,6 +306,135 @@ class _FakeProvider:
         self.closed += 1
 
 
+@pytest.mark.asyncio
+async def test_lease_one_web_task_forwards_only_enabled_plan_flags(monkeypatch):
+    calls = []
+
+    async def lease(_sessions, _run_id, _worker_id, **kwargs):
+        calls.append(kwargs)
+        return []
+
+    monkeypatch.setattr(service, "lease_web_enrichment_tasks", lease)
+
+    await service._lease_one_web_task(object(), ("synthetic-run",), "synthetic-worker")
+    await service._lease_one_web_task(
+        object(),
+        ("synthetic-run",),
+        "synthetic-worker",
+        force_exhaustion_custom_plan=True,
+        use_ip_only_index_guard=True,
+    )
+
+    assert calls == [
+        {"limit": 1},
+        {
+            "limit": 1,
+            "force_exhaustion_custom_plan": True,
+            "use_ip_only_index_guard": True,
+        },
+    ]
+
+
+@pytest.mark.asyncio
+async def test_direct_drain_forwards_opt_in_plan_flags(monkeypatch):
+    lease_kwargs = []
+
+    async def no_lease(_sessions, _run_ids, _worker_id, **kwargs):
+        lease_kwargs.append(kwargs)
+        return None
+
+    async def no_retry_delay(*_args, **_kwargs):
+        return None
+
+    async def no_status_counts(*_args, **_kwargs):
+        return {}
+
+    async def unresolved(*_args, **_kwargs):
+        return 0
+
+    monkeypatch.setattr(service, "_lease_one_web_task", no_lease)
+    monkeypatch.setattr(service, "_next_retry_delay", no_retry_delay)
+    monkeypatch.setattr(service, "_web_task_status_counts", no_status_counts)
+    monkeypatch.setattr(service, "_count_unresolved_web_tasks", unresolved)
+
+    await service.drain_pending_web_enrichment(
+        object(),
+        ("synthetic-run",),
+        provider=_FakeProvider([]),
+        wait_for_login=False,
+        force_exhaustion_custom_plan=True,
+        use_ip_only_index_guard=True,
+    )
+
+    assert lease_kwargs == [
+        {
+            "force_exhaustion_custom_plan": True,
+            "use_ip_only_index_guard": True,
+        }
+    ]
+
+
+@pytest.mark.asyncio
+async def test_live_worker_passes_configured_plan_flags_to_live_and_final_drain(monkeypatch):
+    stop_event = asyncio.Event()
+    api_done_event = asyncio.Event()
+    provider = _FakeProvider([])
+    live_kwargs = []
+    drain_kwargs = []
+
+    async def no_lease(_sessions, _run_ids, _worker_id, **kwargs):
+        live_kwargs.append(kwargs)
+        api_done_event.set()
+        return None
+
+    async def drain(*_args, **kwargs):
+        drain_kwargs.append(kwargs)
+        return SimpleNamespace(
+            collected_count=0,
+            completed_count=0,
+            partial_count=0,
+            blocked_count=0,
+            retryable_count=0,
+            stopped_run_id=None,
+            stopped_target_type=None,
+            diagnostics={},
+            unresolved_count=0,
+            stopped_reason="queue_drained",
+        )
+
+    async def unresolved(*_args):
+        return 0
+
+    monkeypatch.setattr(service, "_lease_one_web_task", no_lease)
+    monkeypatch.setattr(service, "drain_pending_web_enrichment", drain)
+    monkeypatch.setattr(service, "_count_unresolved_web_tasks", unresolved)
+
+    await service.run_live_web_fallback_worker(
+        object(),
+        lambda: ("synthetic-run",),
+        stop_event=stop_event,
+        api_done_event=api_done_event,
+        browser_profile="/private/synthetic-profile",
+        request_budget=_FakeBudget(),
+        browser_config=SimpleNamespace(
+            max_pages=1,
+            max_expansions=1,
+            timeout_seconds=30,
+            force_exhaustion_custom_plan=True,
+            use_ip_only_index_guard=True,
+        ),
+        provider_factory=lambda **_kwargs: provider,
+    )
+
+    expected = {
+        "force_exhaustion_custom_plan": True,
+        "use_ip_only_index_guard": True,
+    }
+    assert live_kwargs == [expected]
+    assert {name: drain_kwargs[0][name] for name in expected} == expected
+    assert provider.closed == 1
+
+
 def _browser_result(
     status="ok",
     reason=None,

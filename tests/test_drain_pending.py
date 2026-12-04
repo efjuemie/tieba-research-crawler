@@ -18,6 +18,7 @@ from src.core.datastore import DataStore
 from src.core.lock import MemoryLockManager
 from src.core.models import ResearchRun, ResearchTaskScope
 from src.research.client import ResearchPage
+from src.research.web_fallback import service
 from src.scraper.router import QueueRouter
 from src.scraper.worker import FullScanPostsTaskHandler, _retry_delay
 
@@ -508,6 +509,88 @@ def _patch_drain_runtime(monkeypatch, container, router, datastore):
         "src.research.web_fallback.live.enqueue_missing_web_targets",
         AsyncMock(return_value=()),
     )
+
+
+@pytest.mark.asyncio
+async def test_main_drain_forwards_configured_plan_flags_through_service_to_lease(monkeypatch):
+    flags = {
+        "force_exhaustion_custom_plan": True,
+        "use_ip_only_index_guard": True,
+    }
+    container = _container(_SyntheticClient())
+    container.config.pydantic_config.web_fallback = SimpleNamespace(
+        browser_profile="isolated-test-profile",
+        timeout_seconds=30,
+        rps=0.2,
+        **flags,
+    )
+    router = QueueRouter(maxsize=1)
+
+    class FakeDataStore:
+        async_sessionmaker = object()
+
+        async def load_research_run_for_drain(self, run_id, _forums):
+            assert run_id == "run-synthetic"
+            return "incomplete"
+
+        async def reconcile_research_run_status_after_drain(self, run_id):
+            assert run_id == "run-synthetic"
+            return "incomplete"
+
+        async def close(self):
+            return None
+
+    datastore = FakeDataStore()
+    lease_calls = []
+
+    async def initialize(*, mode):
+        assert mode == "backfill"
+        return container, router
+
+    async def pending_run_ids(_sessions, run_id, *, responsible_forums):
+        assert run_id == "run-synthetic"
+        assert responsible_forums == ((7, "synthetic"),)
+        return (run_id,)
+
+    async def no_discovery(*_args):
+        return 0
+
+    async def no_scopes(*_args, **_kwargs):
+        return []
+
+    async def lease(_sessions, _run_id, _worker_id, **kwargs):
+        lease_calls.append(kwargs)
+        return []
+
+    async def no_retry_delay(*_args, **_kwargs):
+        return None
+
+    async def no_status_counts(*_args, **_kwargs):
+        return {}
+
+    async def unresolved(*_args, **_kwargs):
+        return 0
+
+    class FakeProvider:
+        async def close(self):
+            return None
+
+    monkeypatch.setattr(app_main, "initialize_application", initialize)
+    monkeypatch.setattr(app_main, "DataStore", lambda _container: datastore)
+    monkeypatch.setattr(app_main, "_snapshot_pending_research_scopes", no_scopes)
+    monkeypatch.setattr(app_main, "pending_web_run_ids", pending_run_ids)
+    monkeypatch.setattr(app_main, "discover_missing_web_targets", no_discovery)
+    monkeypatch.setattr(service, "lease_web_enrichment_tasks", lease)
+    monkeypatch.setattr(service, "_next_retry_delay", no_retry_delay)
+    monkeypatch.setattr(service, "_web_task_status_counts", no_status_counts)
+    monkeypatch.setattr(service, "_count_unresolved_web_tasks", unresolved)
+    monkeypatch.setattr(service, "_make_browser_provider", lambda **_kwargs: FakeProvider())
+
+    result = await app_main.drain_pending(run_id="run-synthetic", limit=1, max_seconds=1)
+
+    assert result == 0
+    assert lease_calls
+    assert all(all(call.get(name) is True for name in flags) for call in lease_calls)
 
 
 @pytest.mark.asyncio

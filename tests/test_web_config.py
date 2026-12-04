@@ -6,13 +6,20 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from src.core.config import RateLimitConfig, WebFallbackConfig
+from src.core.config import (
+    PydanticConfig,
+    RateLimitConfig,
+    TomlConfigSettingsSource,
+    WebFallbackConfig,
+)
 
 
 def test_web_fallback_defaults_are_bounded_and_serialized_in_examples():
     settings = WebFallbackConfig()
     assert settings.browser_profile == "data/web-fallback-profile"
     assert settings.web_parent_batch_enabled is False
+    assert settings.force_exhaustion_custom_plan is False
+    assert settings.use_ip_only_index_guard is False
     assert settings.max_pages == 1
     assert settings.max_expansions == 10
     assert settings.timeout_seconds == 90.0
@@ -25,11 +32,36 @@ def test_web_fallback_defaults_are_bounded_and_serialized_in_examples():
         assert sample["web_fallback"] == {
             "browser_profile": "data/web-fallback-profile",
             "web_parent_batch_enabled": False,
+            "force_exhaustion_custom_plan": False,
+            "use_ip_only_index_guard": False,
             "max_pages": 1,
             "max_expansions": 10,
             "timeout_seconds": 90.0,
             "rps": 0.2,
         }
+    env_example = (root / ".env.example").read_text(encoding="utf-8")
+    assert "WEB_FALLBACK__FORCE_EXHAUSTION_CUSTOM_PLAN=false" in env_example
+    assert "WEB_FALLBACK__USE_IP_ONLY_INDEX_GUARD=false" in env_example
+
+
+def test_web_lease_environment_flags_override_toml(monkeypatch):
+    monkeypatch.setenv("WEB_FALLBACK__FORCE_EXHAUSTION_CUSTOM_PLAN", "true")
+    monkeypatch.setenv("WEB_FALLBACK__USE_IP_ONLY_INDEX_GUARD", "true")
+    monkeypatch.setattr(
+        TomlConfigSettingsSource,
+        "__call__",
+        lambda _source: {
+            "web_fallback": {
+                "force_exhaustion_custom_plan": False,
+                "use_ip_only_index_guard": False,
+            }
+        },
+    )
+
+    settings = PydanticConfig().web_fallback
+
+    assert settings.force_exhaustion_custom_plan is True
+    assert settings.use_ip_only_index_guard is True
 
 
 def test_api_rate_limit_defaults_are_half_rps_with_five_second_cooldown():
