@@ -482,6 +482,7 @@ async def run_sample(
     leases: list[Any] = []
     total_ms = 0.0
     effective_exhaustion_ms: float | None = None
+    candidate_tier_queries: dict[str, int] = {}
     listeners: tuple[Any, Any] | None = None
     prepared_plan_diagnostic: dict[str, Any] | None = None
     async with engine.connect() as connection:
@@ -525,6 +526,7 @@ async def run_sample(
                         effective_exhaustion_ms = worker_timing.current["durations_ms"].get(
                             "exhaustion"
                         )
+                        candidate_tier_queries = dict(worker_timing.current["tier_queries"])
                     worker_timing.finish_cycle("completed")
                 finally:
                     _active_timing.reset(timing_token)
@@ -605,6 +607,7 @@ async def run_sample(
         "exhaustion_effective_ms": (
             round(effective_exhaustion_ms, 3) if effective_exhaustion_ms is not None else None
         ),
+        "candidate_tier_queries": candidate_tier_queries,
         "plan_control_queries": tracker["queries"]["plan_control"],
         "plan_control_ms": round(tracker["timings_ms"]["plan_control"], 3),
         "write_ms": round(tracker["timings_ms"]["write"], 3),

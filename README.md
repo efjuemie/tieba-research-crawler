@@ -111,6 +111,8 @@ uv run python main.py --mode backfill --resume --run-id YOUR_RUN_ID
 
 耗尽任务清理另有一个显式、默认关闭的 PostgreSQL 计划缓存实验参数：lease_web_enrichment_tasks(force_exhaustion_custom_plan=True) 只在该次调用的耗尽清理查询周围临时使用 force_custom_plan，并在成功后恢复调用前的 plan_cache_mode；关闭时和 SQLite 路径不发送这些控制 SQL。它目前没有接入 live/drain worker 或配置文件，现有 worker 默认仍关闭。启用路径每次调用增加 3 条计划模式控制 SQL；性能证据已把这些成本计入有效耗尽时间和完整领取耗时。此入口仅在隔离 PostgreSQL 克隆验证，不能视为生产切换批准。详见 [P0 修复验证报告](docs/superpowers/reports/web-leasing-p0-repair-20261204.md)。
 
+同一 lease 函数还有默认关闭的实验参数 `use_ip_only_index_guard=False`，仅在隔离 PG clone 验证 B1 的 IP-only 部分索引；它不创建索引，标准 live/drain 调用没有传参，当前没有 CLI 或配置项可直接开启。隔离克隆上 30 对验证的完整领取 p50/p95 降低 37.6%/33.4%，但 candidate p95 仍为 2.25 秒，整体 1 秒目标未达到；没有生产切换。未来部署需另行授权最小调用接线。可选手动索引 SQL 仅作为参考，不接入迁移或 startup，见 [验证报告](docs/superpowers/reports/web-leasing-p0-repair-20261204.md)。
+
 只排空已有 run 的详情待办，不继续发现主题：
 
 ```sh

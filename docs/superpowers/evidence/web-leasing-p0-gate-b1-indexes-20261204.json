@@ -1,0 +1,49 @@
+{
+  "event": "web_leasing_p0_gate_b1_clone_indexes",
+  "identities": {
+    "baseline": {
+      "database": "tieba_p0_lease_test",
+      "server_port": 55432,
+      "schema": "public",
+      "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+      "data_directory_matches": true
+    },
+    "candidate": {
+      "database": "tieba_p0_index_lease_test",
+      "server_port": 55432,
+      "schema": "public",
+      "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+      "data_directory_matches": true
+    }
+  },
+  "data_directory_matches": true,
+  "baseline_a_index": {
+    "valid": true,
+    "ready": true,
+    "definition_sha256": "ebfa9e9a8fdcb6950493a723c02a55ad35c5b9e3c6df72aa8ba54df56bc50476",
+    "predicate_sha256": "72d11d57687cd893cea8e469308ee2a29143b0346be08b11f1a2c07e32ab0c32",
+    "definition": "CREATE INDEX ix_rwt_exhausted_sweep_p0 ON public.research_web_enrichment_task USING btree (run_id, lease_until) WHERE ((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))",
+    "predicate": "((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))",
+    "size_bytes": 8192
+  },
+  "candidate_a_index": {
+    "valid": true,
+    "ready": true,
+    "definition_sha256": "ebfa9e9a8fdcb6950493a723c02a55ad35c5b9e3c6df72aa8ba54df56bc50476",
+    "predicate_sha256": "72d11d57687cd893cea8e469308ee2a29143b0346be08b11f1a2c07e32ab0c32",
+    "definition": "CREATE INDEX ix_rwt_exhausted_sweep_p0 ON public.research_web_enrichment_task USING btree (run_id, lease_until) WHERE ((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))",
+    "predicate": "((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))",
+    "size_bytes": 8192
+  },
+  "candidate_b1_index": {
+    "valid": true,
+    "ready": true,
+    "definition_sha256": "d030e1a12b1ce9694e5c427cacd2f5412b40fcffc6eca1d33c2063d4ab24bd34",
+    "predicate_sha256": "596724aa303c138eb6ce7d8279cd23b3f57a95e601ddda8cfbac68b1325b36ae",
+    "definition": "CREATE INDEX ix_rwt_ip_only_lease_p0 ON public.research_web_enrichment_task USING btree (run_id, attempts, priority DESC, target_type, tid, parent_post_pid, target_id, created_at, task_key) WHERE ((attempts < max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])) AND ((target_type)::text = ANY ((ARRAY['thread'::character varying, 'post'::character varying])::text[])) AND (replace(((requested_fields_json)::character varying)::text, ' '::text, ''::text) = '[\"ip_location_text\"]'::text))",
+    "predicate": "((attempts < max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])) AND ((target_type)::text = ANY ((ARRAY['thread'::character varying, 'post'::character varying])::text[])) AND (replace(((requested_fields_json)::character varying)::text, ' '::text, ''::text) = '[\"ip_location_text\"]'::text))",
+    "size_bytes": 10207232
+  },
+  "candidate_b1_ddl_sha256": "71ee5e529de5adc880c8d9eb7064d098e6e7a3c4982b9ce446dcb75a5584e200",
+  "note": "DDL was run with AUTOCOMMIT only on the two dedicated 127.0.0.1:55432 clones. No production database or migration was modified."
+}

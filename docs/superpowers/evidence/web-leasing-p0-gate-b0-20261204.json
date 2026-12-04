@@ -1,0 +1,542 @@
+{
+  "event": "web_leasing_p0_gate_b0",
+  "run_id": "43f340ad-66c4-493f-91c7-fc5612b5b93f",
+  "now": "2026-12-04T01:02:23.364939+08:00",
+  "requested_cutoff": "2021-01-01T00:00:00+08:00",
+  "actual_public_cutoff_bind": {
+    "value": "2021-01-01T00:00:00+08:00",
+    "python_tzinfo": "Asia/Shanghai",
+    "postgres_type": "timestamp with time zone"
+  },
+  "database_time_metadata": {
+    "timezone": "Asia/Shanghai",
+    "thread_create_time_type": "timestamp without time zone"
+  },
+  "priority_min_thread_year": 2021,
+  "comments_priority": true,
+  "hard_cutoff": false,
+  "newest_first": false,
+  "task_keys": null,
+  "limit": 1,
+  "accepted_a": {
+    "database": "tieba_p0_index_lease_test",
+    "force_exhaustion_custom_plan": true,
+    "plan_mode_after_success": "auto",
+    "index_definitions": [
+      {
+        "name": "ix_research_web_enrichment_task_run_id",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_run_id ON public.research_web_enrichment_task USING btree (run_id)",
+        "definition_sha256": "6a79dfdf637f283e4501c7780c618cec26bc5ce9fb68ede55a744e7758d90feb"
+      },
+      {
+        "name": "ix_research_web_enrichment_task_status",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_status ON public.research_web_enrichment_task USING btree (status)",
+        "definition_sha256": "8e67434747bcc43b3dca9a37a4fb8ee5247446b407d74ce206c2d3844bb5431c"
+      },
+      {
+        "name": "ix_research_web_enrichment_task_tid",
+        "definition": "CREATE INDEX ix_research_web_enrichment_task_tid ON public.research_web_enrichment_task USING btree (tid)",
+        "definition_sha256": "d41de5eac4080e71ed941fb498848a68b9fae28fc2ea37d92d1ef6a9375065a4"
+      },
+      {
+        "name": "ix_rwt_active_lease_newest",
+        "definition": "CREATE INDEX ix_rwt_active_lease_newest ON public.research_web_enrichment_task USING btree (run_id, target_type, attempts, priority DESC, tid DESC, parent_post_pid, target_id, created_at, task_key) WHERE ((status)::text = ANY (ARRAY[('pending_web'::character varying)::text, ('failed_retryable'::character varying)::text, ('running'::character varying)::text]))",
+        "definition_sha256": "b5b798a787b09cd768f219709dba73f622f843fb40182b5e96e0aa031d9295fe"
+      },
+      {
+        "name": "ix_rwt_active_lease_tid_desc",
+        "definition": "CREATE INDEX ix_rwt_active_lease_tid_desc ON public.research_web_enrichment_task USING btree (run_id, attempts, priority DESC, tid DESC, parent_post_pid, target_id, created_at, task_key) WHERE ((status)::text = ANY (ARRAY[('pending_web'::character varying)::text, ('failed_retryable'::character varying)::text, ('running'::character varying)::text]))",
+        "definition_sha256": "e8eb8614a97d453a30dfc2298f56fac936e3750bcae1e153df54ba441710916c"
+      },
+      {
+        "name": "ix_rwt_exhausted_sweep_p0",
+        "definition": "CREATE INDEX ix_rwt_exhausted_sweep_p0 ON public.research_web_enrichment_task USING btree (run_id, lease_until) WHERE ((attempts >= max_attempts) AND ((status)::text = ANY ((ARRAY['pending_web'::character varying, 'failed_retryable'::character varying, 'running'::character varying])::text[])))",
+        "definition_sha256": "ebfa9e9a8fdcb6950493a723c02a55ad35c5b9e3c6df72aa8ba54df56bc50476"
+      },
+      {
+        "name": "research_web_enrichment_task_pkey",
+        "definition": "CREATE UNIQUE INDEX research_web_enrichment_task_pkey ON public.research_web_enrichment_task USING btree (task_key)",
+        "definition_sha256": "c24add4e442a9ff59e8a26fdc112d71fd718e55c16aed99b3e4e943ef975bc4a"
+      }
+    ]
+  },
+  "identity": {
+    "database": "tieba_p0_index_lease_test",
+    "server_port": 55432,
+    "schema": "public",
+    "postgres_version": "PostgreSQL 18.7 on x86_64-windows, compiled by msvc-19.44.35229, 64-bit",
+    "data_directory_matches": true
+  },
+  "aggregate_eligible_distribution": {
+    "query_sha256": "3c4a26e89c321a3e96d4476c6636ba686bc23a7f7340d92f4a7dc0d4d0be1444",
+    "cells": [
+      {
+        "run_status": "incomplete",
+        "task_class": "comment",
+        "thread_era": "old",
+        "eligible_count": 254810
+      },
+      {
+        "run_status": "incomplete",
+        "task_class": "ip_only",
+        "thread_era": "old",
+        "eligible_count": 5140
+      },
+      {
+        "run_status": "incomplete",
+        "task_class": "ip_only",
+        "thread_era": "recent",
+        "eligible_count": 41177
+      },
+      {
+        "run_status": "incomplete",
+        "task_class": "regular",
+        "thread_era": "old",
+        "eligible_count": 340021
+      }
+    ]
+  },
+  "backend_pid": 16568,
+  "warmups": [
+    {
+      "sample_index": 1,
+      "backend_pid": 16568,
+      "plan_control_queries": 3,
+      "plan_control_ms": 1.05,
+      "candidate_tier_queries": {
+        "recent_comment": 1,
+        "recent_regular": 1,
+        "recent_ip_only": 1
+      }
+    },
+    {
+      "sample_index": 2,
+      "backend_pid": 16568,
+      "plan_control_queries": 3,
+      "plan_control_ms": 0.769,
+      "candidate_tier_queries": {
+        "recent_comment": 1,
+        "recent_regular": 1,
+        "recent_ip_only": 1
+      }
+    },
+    {
+      "sample_index": 3,
+      "backend_pid": 16568,
+      "plan_control_queries": 3,
+      "plan_control_ms": 0.747,
+      "candidate_tier_queries": {
+        "recent_comment": 1,
+        "recent_regular": 1,
+        "recent_ip_only": 1
+      }
+    },
+    {
+      "sample_index": 4,
+      "backend_pid": 16568,
+      "plan_control_queries": 3,
+      "plan_control_ms": 0.404,
+      "candidate_tier_queries": {
+        "recent_comment": 1,
+        "recent_regular": 1,
+        "recent_ip_only": 1
+      }
+    },
+    {
+      "sample_index": 5,
+      "backend_pid": 16568,
+      "plan_control_queries": 3,
+      "plan_control_ms": 0.733,
+      "candidate_tier_queries": {
+        "recent_comment": 1,
+        "recent_regular": 1,
+        "recent_ip_only": 1
+      }
+    },
+    {
+      "sample_index": 6,
+      "backend_pid": 16568,
+      "plan_control_queries": 3,
+      "plan_control_ms": 0.569,
+      "candidate_tier_queries": {
+        "recent_comment": 1,
+        "recent_regular": 1,
+        "recent_ip_only": 1
+      }
+    },
+    {
+      "sample_index": 7,
+      "backend_pid": 16568,
+      "plan_control_queries": 3,
+      "plan_control_ms": 0.374,
+      "candidate_tier_queries": {
+        "recent_comment": 1,
+        "recent_regular": 1,
+        "recent_ip_only": 1
+      }
+    }
+  ],
+  "candidate_tier_counts": {
+    "recent_comment": 1,
+    "recent_regular": 1,
+    "recent_ip_only": 1
+  },
+  "captured_candidate_statement_count": 3,
+  "prepared_candidate_plans": [
+    {
+      "tier": "recent_comment",
+      "statement_sha256": "e91cafae6a3e4f8d3303c58babf13ac9",
+      "parameter_count": 9,
+      "parameter_types": [
+        "character varying",
+        "character varying",
+        "character varying",
+        "timestamp with time zone",
+        "character varying",
+        "timestamp with time zone",
+        "timestamp with time zone",
+        "character varying",
+        "integer"
+      ],
+      "plan_cache_mode": "auto",
+      "generic_plans_before_explain": 2,
+      "custom_plans_before_explain": 5,
+      "execution_plan": [
+        {
+          "Node Type": "Limit",
+          "Plan Rows": 550,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 188,
+          "Shared Read Blocks": 73401,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "LockRows",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 5499,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 188,
+          "Shared Read Blocks": 73401,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "Sort",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 5499,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 188,
+          "Shared Read Blocks": 73401,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Sort Method": "quicksort",
+          "Sort Space Used": 25,
+          "Sort Space Type": "Memory",
+          "Sort Key": [
+            "research_web_enrichment_task.attempts",
+            "research_web_enrichment_task.priority DESC",
+            "research_web_enrichment_task.tid",
+            "research_web_enrichment_task.parent_post_pid",
+            "research_web_enrichment_task.target_id",
+            "research_web_enrichment_task.created_at",
+            "research_web_enrichment_task.task_key"
+          ]
+        },
+        {
+          "Node Type": "Hash Join",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 5499,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 188,
+          "Shared Read Blocks": 73401,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Outer",
+          "Relation Name": "research_web_enrichment_task",
+          "Index Name": "ix_research_web_enrichment_task_run_id",
+          "Plan Rows": 8249,
+          "Actual Rows": 254810.0,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 693116,
+          "Rows Removed by Index Recheck": 0,
+          "Shared Hit Blocks": 24,
+          "Shared Read Blocks": 73021,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Index Cond": "((run_id)::text = ($1)::text)",
+          "Filter": "((attempts < max_attempts) AND ((target_type)::text = ($8)::text) AND (((status)::text = ($2)::text) OR (((status)::text = ($3)::text) AND ((next_retry_at IS NULL) OR (next_retry_at <= $4))) OR (((status)::text = ($5)::text) AND (lease_until <= $6))))"
+        },
+        {
+          "Node Type": "Hash",
+          "Parent Relationship": "Inner",
+          "Plan Rows": 31878,
+          "Actual Rows": 51282.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 164,
+          "Shared Read Blocks": 380,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Relation Name": "thread",
+          "Plan Rows": 31878,
+          "Actual Rows": 51282.0,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 44351,
+          "Shared Hit Blocks": 164,
+          "Shared Read Blocks": 380,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Filter": "(create_time < $7)"
+        }
+      ]
+    },
+    {
+      "tier": "recent_regular",
+      "statement_sha256": "53562b2eb3b8888c780b0827f6605cc9",
+      "parameter_count": 13,
+      "parameter_types": [
+        "character varying",
+        "character varying",
+        "character varying",
+        "timestamp with time zone",
+        "character varying",
+        "timestamp with time zone",
+        "timestamp with time zone",
+        "character varying",
+        "character varying",
+        "character varying",
+        "integer",
+        "character varying",
+        "character varying"
+      ],
+      "plan_cache_mode": "auto",
+      "generic_plans_before_explain": 2,
+      "custom_plans_before_explain": 5,
+      "execution_plan": [
+        {
+          "Node Type": "Limit",
+          "Plan Rows": 1094,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 21,
+          "Shared Read Blocks": 73568,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "LockRows",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 10943,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 21,
+          "Shared Read Blocks": 73568,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "Sort",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 10943,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 21,
+          "Shared Read Blocks": 73568,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Sort Method": "quicksort",
+          "Sort Space Used": 25,
+          "Sort Space Type": "Memory",
+          "Sort Key": [
+            "research_web_enrichment_task.attempts",
+            "research_web_enrichment_task.priority DESC",
+            "research_web_enrichment_task.target_type",
+            "research_web_enrichment_task.tid",
+            "research_web_enrichment_task.parent_post_pid",
+            "research_web_enrichment_task.target_id",
+            "research_web_enrichment_task.created_at",
+            "research_web_enrichment_task.task_key"
+          ]
+        },
+        {
+          "Node Type": "Hash Join",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 10943,
+          "Actual Rows": 0.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 21,
+          "Shared Read Blocks": 73568,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Outer",
+          "Relation Name": "research_web_enrichment_task",
+          "Index Name": "ix_research_web_enrichment_task_run_id",
+          "Plan Rows": 16415,
+          "Actual Rows": 340021.0,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 607905,
+          "Rows Removed by Index Recheck": 0,
+          "Shared Hit Blocks": 21,
+          "Shared Read Blocks": 73024,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Index Cond": "((run_id)::text = ($1)::text)",
+          "Filter": "((attempts < max_attempts) AND ((target_type)::text = ANY ((ARRAY[$12, $13])::text[])) AND (replace(((requested_fields_json)::character varying)::text, ($8)::text, ($9)::text) <> ($10)::text) AND (((status)::text = ($2)::text) OR (((status)::text = ($3)::text) AND ((next_retry_at IS NULL) OR (next_retry_at <= $4))) OR (((status)::text = ($5)::text) AND (lease_until <= $6))))"
+        },
+        {
+          "Node Type": "Hash",
+          "Parent Relationship": "Inner",
+          "Plan Rows": 31878,
+          "Actual Rows": 51282.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 544,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "Seq Scan",
+          "Parent Relationship": "Outer",
+          "Relation Name": "thread",
+          "Plan Rows": 31878,
+          "Actual Rows": 51282.0,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 44351,
+          "Shared Hit Blocks": 0,
+          "Shared Read Blocks": 544,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Filter": "(create_time < $7)"
+        }
+      ]
+    },
+    {
+      "tier": "recent_ip_only",
+      "statement_sha256": "03a30c042696c62a345ab168eca96853",
+      "parameter_count": 13,
+      "parameter_types": [
+        "character varying",
+        "character varying",
+        "character varying",
+        "timestamp with time zone",
+        "character varying",
+        "timestamp with time zone",
+        "timestamp with time zone",
+        "character varying",
+        "character varying",
+        "character varying",
+        "integer",
+        "character varying",
+        "character varying"
+      ],
+      "plan_cache_mode": "auto",
+      "generic_plans_before_explain": 2,
+      "custom_plans_before_explain": 5,
+      "execution_plan": [
+        {
+          "Node Type": "Limit",
+          "Plan Rows": 6,
+          "Actual Rows": 1.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 97121,
+          "Shared Read Blocks": 73699,
+          "Temp Read Blocks": 399,
+          "Temp Written Blocks": 1853
+        },
+        {
+          "Node Type": "LockRows",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 55,
+          "Actual Rows": 1.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 97121,
+          "Shared Read Blocks": 73699,
+          "Temp Read Blocks": 399,
+          "Temp Written Blocks": 1853
+        },
+        {
+          "Node Type": "Sort",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 55,
+          "Actual Rows": 1.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 97121,
+          "Shared Read Blocks": 73698,
+          "Temp Read Blocks": 399,
+          "Temp Written Blocks": 1853,
+          "Sort Method": "external merge",
+          "Sort Space Used": 14792,
+          "Sort Space Type": "Disk",
+          "Sort Key": [
+            "research_web_enrichment_task.attempts",
+            "research_web_enrichment_task.priority DESC",
+            "research_web_enrichment_task.target_type",
+            "research_web_enrichment_task.tid",
+            "research_web_enrichment_task.parent_post_pid",
+            "research_web_enrichment_task.target_id",
+            "research_web_enrichment_task.created_at",
+            "research_web_enrichment_task.task_key"
+          ]
+        },
+        {
+          "Node Type": "Nested Loop",
+          "Parent Relationship": "Outer",
+          "Plan Rows": 55,
+          "Actual Rows": 41177.0,
+          "Actual Loops": 1,
+          "Shared Hit Blocks": 97121,
+          "Shared Read Blocks": 73698,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0
+        },
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Outer",
+          "Relation Name": "research_web_enrichment_task",
+          "Index Name": "ix_research_web_enrichment_task_run_id",
+          "Plan Rows": 82,
+          "Actual Rows": 46317.0,
+          "Actual Loops": 1,
+          "Rows Removed by Filter": 901609,
+          "Rows Removed by Index Recheck": 0,
+          "Shared Hit Blocks": 21,
+          "Shared Read Blocks": 73024,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Index Cond": "((run_id)::text = ($1)::text)",
+          "Filter": "((attempts < max_attempts) AND ((target_type)::text = ANY ((ARRAY[$12, $13])::text[])) AND (replace(((requested_fields_json)::character varying)::text, ($8)::text, ($9)::text) = ($10)::text) AND (((status)::text = ($2)::text) OR (((status)::text = ($3)::text) AND ((next_retry_at IS NULL) OR (next_retry_at <= $4))) OR (((status)::text = ($5)::text) AND (lease_until <= $6))))"
+        },
+        {
+          "Node Type": "Index Scan",
+          "Parent Relationship": "Inner",
+          "Relation Name": "thread",
+          "Index Name": "thread_pkey",
+          "Plan Rows": 1,
+          "Actual Rows": 0.11,
+          "Actual Loops": 46317,
+          "Rows Removed by Index Recheck": 0,
+          "Shared Hit Blocks": 97100,
+          "Shared Read Blocks": 674,
+          "Temp Read Blocks": 0,
+          "Temp Written Blocks": 0,
+          "Index Cond": "((tid = research_web_enrichment_task.tid) AND (create_time < $7))"
+        }
+      ]
+    }
+  ],
+  "note": "Single read-only structural pass on the accepted A clone. Plans cover only tiers reached by the unchanged public limit-1 call; no task-key filters or large limit."
+}

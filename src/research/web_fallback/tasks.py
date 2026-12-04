@@ -21,6 +21,7 @@ from sqlalchemy import (
     cast,
     exists,
     func,
+    literal_column,
     select,
     text,
     update,
@@ -1272,6 +1273,7 @@ async def lease_web_enrichment_tasks(
     prioritize_comments: bool = False,
     newest_first: bool = False,
     force_exhaustion_custom_plan: bool = False,
+    use_ip_only_index_guard: bool = False,
 ) -> list[WebEnrichmentTaskLease]:
     """Lease due tasks in a short transaction; caller performs HTTP after return."""
     if not worker_id or len(worker_id) > 128:
@@ -1358,6 +1360,16 @@ async def lease_web_enrichment_tasks(
             comment_labels = ("all",)
         if prioritize_comments:
             comment_labels = ("comment", "regular", "ip_only")
+        use_ip_only_index_guards = (
+            use_ip_only_index_guard
+            and
+            session.get_bind().dialect.name == "postgresql"
+            and priority_min_thread_create_time is not None
+            and min_thread_create_time is None
+            and prioritize_comments
+            and not newest_first
+            and task_keys is None
+        )
 
         target_type_rank = case(
             (ResearchWebEnrichmentTask.target_type == "thread", 0),
@@ -1379,6 +1391,29 @@ async def lease_web_enrichment_tasks(
                     tier_where = and_(tier_where, era_filter)
                 if comment_filter is not None:
                     tier_where = and_(tier_where, comment_filter)
+                if use_ip_only_index_guards and comment_index == 2:
+                    tier_where = and_(
+                        tier_where,
+                        ResearchWebEnrichmentTask.status.in_(
+                            (
+                                literal_column("'pending_web'", type_=String()),
+                                literal_column("'failed_retryable'", type_=String()),
+                                literal_column("'running'", type_=String()),
+                            )
+                        ),
+                        ResearchWebEnrichmentTask.target_type.in_(
+                            (
+                                literal_column("'thread'", type_=String()),
+                                literal_column("'post'", type_=String()),
+                            )
+                        ),
+                        func.replace(
+                            cast(ResearchWebEnrichmentTask.requested_fields_json, String),
+                            literal_column("' '", type_=String()),
+                            literal_column("''", type_=String()),
+                        )
+                        == literal_column("'[\"ip_location_text\"]'", type_=String()),
+                    )
                 if newest_first:
                     if single_target_type:
                         order_clauses: tuple[Any, ...] = (
