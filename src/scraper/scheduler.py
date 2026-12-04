@@ -334,6 +334,7 @@ class Scheduler:
         )
         cursors: dict[tuple[int, bool], dict[str, object]] = {key: dict(reply_contract) for key in pages}
         saved_page_numbers: dict[tuple[int, bool], int] = {}
+        saved_scope_statuses: dict[tuple[int, bool], str | None] = {}
         cutoff_streak = dict.fromkeys(pages, 0)
         min_create_time = getattr(self.container, "min_thread_create_time", None)
         run_id = getattr(self.container, "research_run_id", None)
@@ -347,8 +348,9 @@ class Scheduler:
                 )
             else:
                 saved_states = await self.datastore.get_research_list_checkpoint_states(run_id)
-            for key, (next_page, _scope_status, cursor) in saved_states.items():
+            for key, (next_page, scope_status, cursor) in saved_states.items():
                 if key in pages:
+                    saved_scope_statuses[key] = scope_status
                     if next_page is not None:
                         saved_page_numbers[key] = next_page
                     pages[key] = next_page if next_page is not None else 0
@@ -360,6 +362,7 @@ class Scheduler:
                 recent_fingerprints[key].append(tuple(fingerprint))
         failures: list[str] = []
         limited: list[str] = []
+        saved_repeat_boundary_pauses: list[str] = []
         if sort_mode == "reply":
             for key, cursor in cursors.items():
                 repeat_streak = int(cursor.get("_flow_duplicate_streak", cursor.get("flow_duplicate_streak", 0)) or 0)
@@ -403,7 +406,30 @@ class Scheduler:
                             )
                         pages[key] = 0
                         continue
-                    failures.append(f"forum={forum.fname} is_good={key[1]} paused_at_saved_repeat_boundary")
+                    pause_reason = f"forum={forum.fname} is_good={key[1]} paused_at_saved_repeat_boundary"
+                    trusted_saved_boundary = (
+                        run_id is not None
+                        and self.datastore is not None
+                        and saved_scope_statuses.get(key) == "paused_limit"
+                        and all(cursor.get(contract_key) == value for contract_key, value in reply_contract.items())
+                        and cursor.get("high_duplicate_pause_reason")
+                        == "three_consecutive_pages_at_least_90_percent_seen"
+                        and cursor.get("untrusted_terminal_reason") is None
+                        and repeat_streak >= 3
+                    )
+                    if trusted_saved_boundary:
+                        limited.append(
+                            f"forum={forum.fname} is_good={key[1]} status=paused_limit "
+                            "reason=paused_at_saved_repeat_boundary"
+                        )
+                        saved_repeat_boundary_pauses.append(pause_reason)
+                        logger.warning(
+                            "Backfill list stream paused at its trusted saved repeat boundary; "
+                            "continuing durable detail work: {}",
+                            pause_reason,
+                        )
+                    else:
+                        failures.append(pause_reason)
                     pages[key] = 0
         active = [(forum, is_good) for forum, is_good in streams if pages[(forum.fid, is_good)] != 0]
 
@@ -701,6 +727,13 @@ class Scheduler:
             if active and self._stop_event.is_set():
                 await self.datastore.set_research_run_status_if(
                     run_id, {"running", "paused_rate_limit"}, "interrupted", "scheduler_stopped"
+                )
+            elif saved_repeat_boundary_pauses:
+                await self.datastore.set_research_run_status_if(
+                    run_id,
+                    {"running"},
+                    "incomplete",
+                    "; ".join(saved_repeat_boundary_pauses),
                 )
             elif limited:
                 await self.datastore.set_research_run_status_if(

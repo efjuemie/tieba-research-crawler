@@ -802,12 +802,14 @@ async def test_reply_resume_saved_repeat_boundary_respects_min_thread_create_tim
         REPLY_BACKFILL_RN,
         ResearchCheckpoint,
         ResearchRun,
+        ResearchTaskScope,
     )
     from src.research.models import ResearchThread
 
     engine = create_engine("sqlite:///:memory:")
     ResearchRun.__table__.create(engine)
     ResearchCheckpoint.__table__.create(engine)
+    ResearchTaskScope.__table__.create(engine)
     ResearchThread.__table__.create(engine)
 
     class _SyncSessionWrapper:
@@ -968,10 +970,280 @@ async def test_reply_resume_saved_repeat_boundary_respects_min_thread_create_tim
             assert run_row is not None and run_row.status == "paused_limit"
             assert cp5 is not None and cp5.scope_status == "paused_limit"
 
-        # Without min_thread_create_time, saved repeat boundary still fails closed.
+        # A trusted saved repeat boundary stops list discovery but drains the
+        # existing API recovery and WEB work for the same run.
         container.min_thread_create_time = None
+        with Session(engine) as session, session.begin():
+            run_row = session.get(ResearchRun, run_id)
+            cp5 = session.get(ResearchCheckpoint, (run_id, task_key, 5))
+            assert run_row is not None
+            assert cp5 is not None
+            run_row.status = "running"
+            run_row.reason = None
+            saved_cursor = dict(cp5.continuation_json or {})
+
         scheduler_unbounded = Scheduler(router, container, cast("Any", store), backfill_sort="reply")
-        with pytest.raises(BackfillIncompleteError, match="paused_at_saved_repeat_boundary"):
-            await scheduler_unbounded._run_backfill()
+        scans = []
+
+        async def fail_if_list_restarts(*_args, **_kwargs):
+            scans.append(True)
+            raise AssertionError("saved repeated boundary must not restart list discovery")
+
+        scheduler_unbounded._scan_backfill_page = fail_if_list_restarts  # type: ignore[method-assign]
+
+        import main as app_main
+
+        events = []
+        api_done = asyncio.Event()
+        web_started = asyncio.Event()
+        scheduler_finished = asyncio.Event()
+        recovery_started = asyncio.Event()
+        allow_recovery_to_finish = asyncio.Event()
+        producers_done = asyncio.Event()
+
+        original_scheduler_run = scheduler_unbounded.run
+
+        async def tracked_scheduler_run(mode):
+            try:
+                await original_scheduler_run(mode)
+            finally:
+                scheduler_finished.set()
+
+        scheduler_unbounded.run = tracked_scheduler_run  # type: ignore[method-assign]
+
+        async def web_worker():
+            await api_done.wait()
+            events.append("web_drain")
+            web_started.set()
+
+        web_task = asyncio.create_task(web_worker())
+
+        async def recovery_producer():
+            recovery_started.set()
+            await allow_recovery_to_finish.wait()
+            events.append("api_recovery")
+
+        recovery_task = asyncio.create_task(recovery_producer())
+
+        async def comment_dispatcher():
+            await producers_done.wait()
+            events.append("comment_dispatch_complete")
+            return True
+
+        comment_dispatch_task = asyncio.create_task(comment_dispatcher())
+
+        async def api_stopped():
+            events.append("api_stopped")
+            api_done.set()
+            await asyncio.shield(web_task)
+            status = await store.reconcile_research_run_status_after_drain(run_id)
+            events.append(f"reconciled:{status}")
+
+        async def api_interrupted():
+            events.append("api_interrupted")
+            api_done.set()
+            await asyncio.shield(web_task)
+
+        mode_task = asyncio.create_task(
+            app_main._run_backfill_mode(
+                scheduler_unbounded,
+                [],
+                router,
+                [],
+                web_worker_task=web_task,
+                recovery_task=recovery_task,
+                comment_dispatch_task=comment_dispatch_task,
+                producers_done=producers_done,
+                on_api_stopped=api_stopped,
+                on_api_interrupted=api_interrupted,
+            )
+        )
+        try:
+            await asyncio.wait_for(scheduler_finished.wait(), timeout=1)
+            await asyncio.wait_for(recovery_started.wait(), timeout=1)
+            assert not mode_task.done(), "API recovery must remain part of the successful producer drain"
+            allow_recovery_to_finish.set()
+            await asyncio.wait_for(mode_task, timeout=2)
+        finally:
+            allow_recovery_to_finish.set()
+            if not mode_task.done():
+                mode_task.cancel()
+                await asyncio.gather(mode_task, return_exceptions=True)
+            elif not mode_task.cancelled():
+                mode_task.exception()
+            if not comment_dispatch_task.done():
+                comment_dispatch_task.cancel()
+                await asyncio.gather(comment_dispatch_task, return_exceptions=True)
+            if not web_task.done():
+                api_done.set()
+                await asyncio.gather(web_task, return_exceptions=True)
+
+        assert scans == []
+        assert web_started.is_set()
+        assert web_task.done()
+        assert (
+            events.index("api_recovery")
+            < events.index("comment_dispatch_complete")
+            < events.index("api_stopped")
+            < events.index("web_drain")
+        )
+        assert "api_interrupted" not in events
+        assert events[-1] == "reconciled:incomplete"
+
+        with Session(engine) as session:
+            run_row = session.get(ResearchRun, run_id)
+            cp5 = session.get(ResearchCheckpoint, (run_id, task_key, 5))
+            assert run_row is not None
+            assert run_row.status == "incomplete"
+            assert cp5 is not None
+            assert cp5.page_number == 5
+            assert cp5.next_page == 6
+            assert cp5.has_more is True
+            assert cp5.scope_status == "paused_limit"
+            assert cp5.continuation_json == saved_cursor
+            assert cp5.continuation_json["high_duplicate_pause_reason"] == (
+                "three_consecutive_pages_at_least_90_percent_seen"
+            )
+            assert cp5.continuation_json["flow_duplicate_streak"] == 3
+            assert cp5.continuation_json.get("untrusted_terminal_reason") is None
     finally:
         engine.dispose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("scope_status", "cursor_updates"),
+    [
+        pytest.param("paused_limit", {"high_duplicate_pause_reason": "unknown"}, id="unknown-reason"),
+        pytest.param("paused_limit", {"high_duplicate_pause_reason": None}, id="streak-only"),
+        pytest.param(
+            "paused_limit",
+            {"untrusted_terminal_reason": "terminal_page_at_least_90_percent_seen"},
+            id="untrusted-terminal",
+        ),
+        pytest.param(
+            "paused_limit",
+            {"flow_duplicate_streak": 2, "_flow_duplicate_streak": 2},
+            id="short-streak",
+        ),
+        pytest.param("paused_limit", {"source_api": "unexpected-api"}, id="contract-mismatch"),
+        pytest.param("incomplete", {}, id="not-paused-limit"),
+    ],
+)
+async def test_scheduler_fails_closed_for_untrusted_saved_repeat_boundaries(scope_status, cursor_updates):
+    from src.core.models import (
+        REPLY_BACKFILL_CONTRACT_VERSION,
+        REPLY_BACKFILL_RN,
+        REPLY_BACKFILL_SORT_TYPE,
+        REPLY_BACKFILL_SOURCE_API,
+    )
+
+    run_id = "synthetic-saved-repeat-run"
+    cursor = {
+        "list_contract_version": REPLY_BACKFILL_CONTRACT_VERSION,
+        "list_sort_mode": "reply",
+        "source_api": REPLY_BACKFILL_SOURCE_API,
+        "rn": REPLY_BACKFILL_RN,
+        "sort_type": REPLY_BACKFILL_SORT_TYPE,
+        "is_good": False,
+        "flow_duplicate_streak": 3,
+        "_flow_duplicate_streak": 3,
+        "high_duplicate_pause_reason": "three_consecutive_pages_at_least_90_percent_seen",
+    }
+    cursor.update(cursor_updates)
+    container = DummyContainer(
+        config=DummyConfig(mode="backfill", max_backfill_pages=0),
+        forums=[DummyForum(905, "bar")],
+    )
+    container.config.research_enabled = True
+    container.research_run_id = run_id
+    datastore = SimpleNamespace(
+        get_research_list_checkpoint_states=AsyncMock(
+            return_value={(905, False): (1005, scope_status, cursor)}
+        ),
+        set_research_run_status_if=AsyncMock(return_value=True),
+    )
+    scheduler = Scheduler(QueueRouter(maxsize=1), container, cast("Any", datastore), backfill_sort="reply")
+
+    with pytest.raises(BackfillIncompleteError, match="paused_at_saved_repeat_boundary"):
+        await scheduler._run_backfill()
+
+    datastore.set_research_run_status_if.assert_awaited_once_with(
+        run_id,
+        {"running"},
+        "incomplete",
+        "forum=bar is_good=False paused_at_saved_repeat_boundary",
+    )
+
+
+@pytest.mark.asyncio
+async def test_scheduler_does_not_hide_auth_failure_after_a_trusted_saved_repeat_boundary():
+    from src.core.models import (
+        REPLY_BACKFILL_CONTRACT_VERSION,
+        REPLY_BACKFILL_RN,
+        REPLY_BACKFILL_SORT_TYPE,
+        REPLY_BACKFILL_SOURCE_API,
+    )
+
+    class AuthFailureError(Exception):
+        code = 4011
+
+    run_id = "synthetic-mixed-repeat-run"
+    cursor = {
+        "list_contract_version": REPLY_BACKFILL_CONTRACT_VERSION,
+        "list_sort_mode": "reply",
+        "source_api": REPLY_BACKFILL_SOURCE_API,
+        "rn": REPLY_BACKFILL_RN,
+        "sort_type": REPLY_BACKFILL_SORT_TYPE,
+        "is_good": False,
+        "flow_duplicate_streak": 3,
+        "_flow_duplicate_streak": 3,
+        "high_duplicate_pause_reason": "three_consecutive_pages_at_least_90_percent_seen",
+    }
+    container = DummyContainer(
+        config=DummyConfig(mode="backfill", max_backfill_pages=0),
+        forums=[DummyForum(905, "bar"), DummyForum(906, "baz")],
+    )
+    container.config.research_enabled = True
+    container.research_run_id = run_id
+    checkpoints = []
+    datastore = SimpleNamespace(
+        get_research_list_checkpoint_states=AsyncMock(
+            return_value={(905, False): (1005, "paused_limit", cursor)}
+        ),
+        record_research_checkpoint=AsyncMock(side_effect=lambda **kwargs: checkpoints.append(kwargs)),
+        set_research_run_status_if=AsyncMock(return_value=True),
+    )
+    scheduler = Scheduler(QueueRouter(maxsize=1), container, cast("Any", datastore), backfill_sort="reply")
+
+    async def fail_with_auth(forum, *_args, **_kwargs):
+        assert forum.fid == 906
+        raise AuthFailureError("synthetic auth failure")
+
+    scheduler._scan_backfill_page = fail_with_auth  # type: ignore[method-assign]
+    with pytest.raises(BackfillIncompleteError, match="error=AuthFailureError"):
+        await scheduler._run_backfill()
+
+    assert checkpoints[0]["status"] == "paused_auth"
+    assert checkpoints[0]["scope_status"] == "paused_auth"
+
+
+@pytest.mark.asyncio
+async def test_scheduler_propagates_checkpoint_database_error_before_repeat_classification():
+    run_id = "synthetic-checkpoint-read-error"
+    container = DummyContainer(
+        config=DummyConfig(mode="backfill", max_backfill_pages=0),
+        forums=[DummyForum(905, "bar")],
+    )
+    container.config.research_enabled = True
+    container.research_run_id = run_id
+    datastore = SimpleNamespace(
+        get_research_list_checkpoint_states=AsyncMock(side_effect=RuntimeError("synthetic database read failure")),
+        set_research_run_status_if=AsyncMock(return_value=True),
+    )
+    scheduler = Scheduler(QueueRouter(maxsize=1), container, cast("Any", datastore), backfill_sort="reply")
+
+    with pytest.raises(RuntimeError, match="synthetic database read failure"):
+        await scheduler._run_backfill()
+
+    datastore.set_research_run_status_if.assert_not_awaited()
