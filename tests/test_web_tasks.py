@@ -25,10 +25,12 @@ from src.research.web_fallback import service as web_service_mod
 from src.research.web_fallback import tasks as web_tasks_mod
 from src.research.web_fallback.reconcile import fail_web_enrichment_task
 from src.research.web_fallback.tasks import (
+    EmptyTierSkipState,
     _field_outcome_resolved,
     _normalize_requested_fields,
     _resolved_web_task_status,
     cancel_web_enrichment_task,
+    empty_tier_skip_scope,
     enqueue_web_enrichment_tasks,
     lease_web_enrichment_tasks,
     reset_web_worker_failure_tasks,
@@ -2610,3 +2612,74 @@ async def test_reset_web_worker_failure_tasks_resets_only_worker_crash_tasks(res
     assert rows[2953].attempts == 1
     assert rows[2953].last_error == "target_post_missing_from_response"
     assert rows[2954].status == "completed"
+
+
+@pytest.mark.asyncio
+async def test_empty_tier_skip_scope_skips_known_empty_tiers_and_falls_back_cleanly(research_db):
+    engine, maker = research_db
+
+    await enqueue_web_enrichment_tasks(
+        maker,
+        "run-web-001",
+        ["ip_location_text"],
+        target_type="post",
+        target_ids=[2101, 2102],
+        only_missing_fields=True,
+    )
+
+    candidate_sql_count = 0
+
+    def _count_candidate_queries(_conn, _cursor, statement, _parameters, _context, _executemany):
+        nonlocal candidate_sql_count
+        if (
+            "FROM research_web_enrichment_task" in statement
+            and "attempts <" in statement
+        ):
+            candidate_sql_count += 1
+
+    event.listen(engine, "before_cursor_execute", _count_candidate_queries)
+    try:
+        skip_state = EmptyTierSkipState(cooldown_seconds=60.0)
+        with empty_tier_skip_scope(skip_state):
+            first = await web_service_mod._lease_one_web_task(
+                maker, ("run-web-001",), "w1", prioritize_comments=True
+            )
+            assert first is not None
+            assert first.target_id == 2101
+            assert candidate_sql_count == 3
+
+            candidate_sql_count = 0
+            second = await web_service_mod._lease_one_web_task(
+                maker, ("run-web-001",), "w1", prioritize_comments=True
+            )
+            assert second is not None
+            assert second.target_id == 2102
+            assert candidate_sql_count == 1
+
+            # A newly arrived comment task in a cooled-down tier must still be found
+            # by the unskipped fallback pass before returning None.
+            await enqueue_web_enrichment_tasks(
+                maker,
+                "run-web-001",
+                ["ip_location_text"],
+                target_type="comment",
+                target_ids=[3101],
+                only_missing_fields=True,
+            )
+            candidate_sql_count = 0
+            third = await web_service_mod._lease_one_web_task(
+                maker, ("run-web-001",), "w1", prioritize_comments=True
+            )
+            assert third is not None
+            assert third.target_type == "comment"
+            assert third.target_id == 3101
+            assert candidate_sql_count == 2  # skipped pass (ip_only=0) + unskipped fallback (comment=1)
+
+            candidate_sql_count = 0
+            fourth = await web_service_mod._lease_one_web_task(
+                maker, ("run-web-001",), "w1", prioritize_comments=True
+            )
+            assert fourth is None
+            assert candidate_sql_count == 3
+    finally:
+        event.remove(engine, "before_cursor_execute", _count_candidate_queries)

@@ -12,8 +12,11 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode, urlparse
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 from .dom import (
     DOMExtractionResult,
@@ -41,7 +44,9 @@ _PARENT_SNAPSHOT_TTL_SECONDS = 30.0
 _PARENT_SNAPSHOT_MAX_TARGETS = 8
 _DEFAULT_BROWSER_RECYCLE_MAX_PAGES = 1000
 _DEFAULT_BROWSER_RECYCLE_MAX_SECONDS = 7200.0
-_BLOCKED_RESOURCE_TYPES = frozenset({"image", "media", "font"})
+_BLOCKED_RESOURCE_TYPES = frozenset(
+    {"image", "media", "font", "ping", "beacon", "cspviolationreport"}
+)
 _BLOCKED_ANALYTICS_HOSTS = frozenset(
     {
         "hm.baidu.com",
@@ -808,6 +813,7 @@ class PlaywrightWebFallbackProvider:
                     dom_result = (
                         _extract_dom_or_empty(target, page.url, await page.content())
                         if target.target_type == "thread"
+                        or _network_results_satisfy_target(target, network_results)
                         else await _extract_post_dom_with_scroll(page, target, deadline, state)
                     )
                     if dom_result.identity_verified:
@@ -908,7 +914,11 @@ class PlaywrightWebFallbackProvider:
                 if readiness in {"network_ready", "network_invalid"}:
                     dom_result = (
                         await _extract_post_dom_with_scroll(page, target, deadline, state)
-                        if target.target_type == "post" and readiness == "network_ready"
+                        if (
+                            target.target_type == "post"
+                            and readiness == "network_ready"
+                            and not _network_results_satisfy_target(target, network_results)
+                        )
                         else _extract_dom_or_empty(target, page.url, await page.content())
                     )
                     if dom_result.identity_verified:
@@ -1871,6 +1881,31 @@ def _field_outcomes(target, network_results, dom_result):
                 {"status": "not_tested", "reason": "not_observed_in_bounded_page"},
             )
     return outcomes
+
+
+def _network_results_satisfy_target(
+    target: Target, network_results: Sequence[NetworkExtractionResult]
+) -> bool:
+    if target.target_type not in {"thread", "post"} or not target.requested_fields:
+        return False
+    verified = [r for r in network_results if r.status == "ok" and r.identity_verified]
+    if not verified:
+        return False
+    candidate_fields = {c.field_name for r in verified for c in r.candidates}
+    outcomes: dict[str, dict[str, str]] = {}
+    for result in verified:
+        outcomes.update(result.field_outcomes)
+    for field_name in target.requested_fields:
+        if field_name in candidate_fields:
+            continue
+        if (
+            field_name == "ip_location_text"
+            and outcomes.get("ip_location_text")
+            == {"status": "absent_on_page", "reason": "ip_location_empty_in_response"}
+        ):
+            continue
+        return False
+    return True
 
 
 async def _extract_post_dom_with_scroll(page, target: Target, deadline: float, state: dict[str, Any]):

@@ -3604,3 +3604,79 @@ async def test_external_context_never_recycles_and_invalid_recycle_bounds_raise(
                 budget=FakeBudget(),
                 **kwargs,
             )
+
+
+@pytest.mark.asyncio
+async def test_post_satisfied_by_page_pc_skips_dom_scroll_on_fresh_and_cached_pages():
+    fresh_page = FakePage(
+        html_text="<html><body></body></html>",
+        page_pc_response_text=_post_page_pc_response(ip_address="合成地区"),
+        scroll_html_sequence=[_post_html(portrait=PORTRAIT)],
+    )
+    fresh_provider = _provider(FakeContext(lambda: fresh_page), timeout_seconds=0.5)
+    fresh_res = await fresh_provider.collect(_post_target(requested_fields=("ip_location_text",)))
+    assert fresh_res.status == "ok"
+    assert fresh_res.identity_verified is True
+    assert fresh_res.diagnostics["post_owner_scrolls"] == 0
+    assert [c.normalized_value for c in fresh_res.candidates] == ["合成地区"]
+    await fresh_provider.close()
+
+    absent_page = FakePage(
+        html_text="<html><body></body></html>",
+        page_pc_response_text=_post_page_pc_response(ip_address="  "),
+        scroll_html_sequence=[_post_html(portrait=PORTRAIT)],
+    )
+    absent_provider = _provider(FakeContext(lambda: absent_page), timeout_seconds=0.5)
+    absent_res = await absent_provider.collect(_post_target(requested_fields=("ip_location_text",)))
+    assert absent_res.status == "ok"
+    assert absent_res.identity_verified is True
+    assert absent_res.diagnostics["post_owner_scrolls"] == 0
+    assert absent_res.field_outcomes["ip_location_text"] == {
+        "status": "absent_on_page",
+        "reason": "ip_location_empty_in_response",
+    }
+    await absent_provider.close()
+
+    unsatisfied_page = FakePage(
+        html_text="<html><body></body></html>",
+        page_pc_response_text=_post_page_pc_response(ip_address="合成地区"),
+        scroll_html_sequence=[_post_html(portrait=PORTRAIT)],
+    )
+    unsatisfied_provider = _provider(FakeContext(lambda: unsatisfied_page), timeout_seconds=0.5)
+    unsatisfied_res = await unsatisfied_provider.collect(_post_target())
+    assert unsatisfied_res.status == "ok"
+    assert unsatisfied_res.diagnostics["post_owner_scrolls"] == 1
+    await unsatisfied_provider.close()
+
+    payload = json.loads(_page_pc_response())
+    payload["thread"]["author"] = {
+        "id": int(AUTHOR_ID),
+        "ip_address": "合成地区",
+        "user_growth": {"level_id": 5},
+    }
+    payload["post_list"] = [
+        {
+            "id": 45003,
+            "author_id": int(AUTHOR_ID),
+            "floor": 2,
+            "author": {"id": int(AUTHOR_ID), "portrait": PORTRAIT, "ip_address": "广东"},
+        }
+    ]
+    payload["user_list"] = [
+        {"id": int(AUTHOR_ID), "ip_address": "广东", "user_growth": {"level_id": 6}}
+    ]
+    cached_page = FakePage(
+        html_text=_thread_html(),
+        page_pc_response_text=json.dumps(payload, ensure_ascii=False),
+        scroll_html_sequence=[_post_html(portrait=PORTRAIT)],
+        selector_readiness_result={"readyState": "complete", "visibleOwnerCount": 0},
+    )
+    cached_provider = _provider(FakeContext(lambda: cached_page), timeout_seconds=0.5)
+    t_res = await cached_provider.collect(_thread_target(requested_fields=("ip_location_text",)))
+    assert t_res.status == "ok"
+    p_res = await cached_provider.collect(_post_target(requested_fields=("ip_location_text",)))
+    assert p_res.status == "ok"
+    assert p_res.diagnostics["page_cache_hits"] == 1
+    assert p_res.diagnostics["post_owner_scrolls"] == 0
+    assert [c.normalized_value for c in p_res.candidates] == ["广东"]
+    await cached_provider.close()

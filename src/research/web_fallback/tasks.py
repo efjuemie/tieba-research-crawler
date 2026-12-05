@@ -6,9 +6,11 @@ import asyncio
 import hashlib
 import json
 import operator
-from dataclasses import dataclass
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from time import perf_counter
+from time import monotonic, perf_counter
 from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
@@ -1253,6 +1255,43 @@ async def plan_web_enrichment_targets(
     return summary.planned_targets
 
 
+_EMPTY_TIER_COOLDOWN_SECONDS = 60.0
+
+
+@dataclass
+class EmptyTierSkipState:
+    """Worker-local cooldown tracker to skip repeatedly empty WEB lease tiers."""
+
+    cooldown_seconds: float = _EMPTY_TIER_COOLDOWN_SECONDS
+    cooldowns: dict[tuple[str, str], float] = field(default_factory=dict)
+    skipped_in_pass: bool = False
+
+    def clear(self) -> None:
+        self.cooldowns.clear()
+        self.skipped_in_pass = False
+
+
+_ACTIVE_EMPTY_TIER_SKIP_STATE: ContextVar[EmptyTierSkipState | None] = ContextVar(
+    "web_empty_tier_skip_state",
+    default=None,
+)
+
+
+def current_empty_tier_skip_state() -> EmptyTierSkipState | None:
+    """Return the active worker-local empty-tier skip state, if any."""
+    return _ACTIVE_EMPTY_TIER_SKIP_STATE.get()
+
+
+@contextmanager
+def empty_tier_skip_scope(state: EmptyTierSkipState | None):
+    """Bind a worker-local empty-tier skip state for the current async context."""
+    token = _ACTIVE_EMPTY_TIER_SKIP_STATE.set(state)
+    try:
+        yield state
+    finally:
+        _ACTIVE_EMPTY_TIER_SKIP_STATE.reset(token)
+
+
 def _positive_target_id(value: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
         raise ValueError("target IDs must be positive integers.")
@@ -1380,12 +1419,20 @@ async def lease_web_enrichment_tasks(
         rows: list[ResearchWebEnrichmentTask] = []
         seen_task_keys: set[str] = set()
         timing = current_web_worker_timing()
+        skip_state = _ACTIVE_EMPTY_TIER_SKIP_STATE.get() if task_keys is None else None
         for era_index, era_filter in enumerate(era_filters):
             for comment_index, (comment_filter, single_target_type) in enumerate(comment_tier_specs):
                 remaining = limit - len(rows)
                 if remaining <= 0:
                     break
                 tier_label = f"{era_labels[era_index]}_{comment_labels[comment_index]}"
+                if skip_state is not None:
+                    expires_at = skip_state.cooldowns.get((run_id, tier_label))
+                    if expires_at is not None:
+                        if monotonic() < expires_at:
+                            skip_state.skipped_in_pass = True
+                            continue
+                        skip_state.cooldowns.pop((run_id, tier_label), None)
                 tier_where = eligible
                 if era_filter is not None:
                     tier_where = and_(tier_where, era_filter)
@@ -1460,6 +1507,13 @@ async def lease_web_enrichment_tasks(
                     )
                     tier_rows = result.scalars().all()
                     query_empty = not tier_rows
+                    if skip_state is not None:
+                        if not tier_rows:
+                            skip_state.cooldowns[(run_id, tier_label)] = (
+                                monotonic() + skip_state.cooldown_seconds
+                            )
+                        else:
+                            skip_state.cooldowns.pop((run_id, tier_label), None)
                 except BaseException:
                     query_failed = True
                     raise
@@ -1926,6 +1980,7 @@ async def reset_web_worker_failure_tasks(
 
 
 __all__ = [
+    "EmptyTierSkipState",
     "EnqueueSummary",
     "IP_BEFORE_LAUNCH_REASON",
     "LEGACY_WEB_FIELD_TYPES",
@@ -1934,6 +1989,8 @@ __all__ = [
     "WEB_FIELD_TYPES",
     "WebEnrichmentTaskLease",
     "cancel_web_enrichment_task",
+    "current_empty_tier_skip_state",
+    "empty_tier_skip_scope",
     "enqueue_web_enrichment_tasks",
     "is_entity_before_ip_location_cutoff",
     "lease_web_enrichment_tasks",

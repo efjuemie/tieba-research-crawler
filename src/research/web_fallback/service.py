@@ -29,10 +29,13 @@ from .diagnostics import sanitize_page_readiness_diagnostics
 from .identity import Target
 from .tasks import (
     _GROWTH_FIELDS,
+    EmptyTierSkipState,
     WebEnrichmentTargetPlan,
     _resolved_web_task_status,
     _unknown_canonical_value,
     _unknown_requested_fields,
+    current_empty_tier_skip_state,
+    empty_tier_skip_scope,
     enqueue_web_enrichment_tasks,
     lease_web_enrichment_tasks,
     plan_web_enrichment_targets,
@@ -562,6 +565,9 @@ async def _lease_one_web_task(
         extra_kwargs["force_exhaustion_custom_plan"] = True
     if use_ip_only_index_guard:
         extra_kwargs["use_ip_only_index_guard"] = True
+    skip_state = current_empty_tier_skip_state()
+    if skip_state is not None:
+        skip_state.skipped_in_pass = False
     for run_id in run_ids:
         leases = await lease_web_enrichment_tasks(
             sessions,
@@ -572,6 +578,18 @@ async def _lease_one_web_task(
         )
         if leases:
             return leases[0]
+    if skip_state is not None and skip_state.skipped_in_pass:
+        skip_state.clear()
+        for run_id in run_ids:
+            leases = await lease_web_enrichment_tasks(
+                sessions,
+                run_id,
+                worker_id,
+                limit=1,
+                **extra_kwargs,
+            )
+            if leases:
+                return leases[0]
     return None
 
 
@@ -893,199 +911,204 @@ async def drain_pending_web_enrichment(
     if use_ip_only_index_guard:
         lease_kwargs["use_ip_only_index_guard"] = True
 
-    while normalized_run_ids and not (stop_event is not None and stop_event.is_set()):
-        timing = current_web_worker_timing()
-        if timing is not None:
-            timing.start_cycle()
-        lease = await timed_web_call(
-            "lease_total",
-            _lease_one_web_task(
-                sessions,
-                normalized_run_ids,
-                "live-web-fallback",
-                **lease_kwargs,
-            ),
-        )
-        if lease is None:
+    skip_state = EmptyTierSkipState()
+    with empty_tier_skip_scope(skip_state):
+        while normalized_run_ids and not (stop_event is not None and stop_event.is_set()):
+            timing = current_web_worker_timing()
             if timing is not None:
-                timing.record_event("lease_empty")
+                timing.start_cycle()
+            lease = await timed_web_call(
+                "lease_total",
+                _lease_one_web_task(
+                    sessions,
+                    normalized_run_ids,
+                    "live-web-fallback",
+                    **lease_kwargs,
+                ),
+            )
+            if lease is None:
+                if timing is not None:
+                    timing.record_event("lease_empty")
+                if stop_event is not None and stop_event.is_set():
+                    if timing is not None:
+                        timing.finish_cycle("stop_requested")
+                    break
+                retry_delay = await timed_web_call(
+                    "retry_delay",
+                    _next_retry_delay(sessions, normalized_run_ids, **extra_filter_kwargs),
+                )
+                now = asyncio.get_running_loop().time()
+                if now - last_queue_wait_log >= _QUEUE_WAIT_LOG_INTERVAL_SECONDS:
+                    counts = await timed_web_call(
+                        "status_count", _web_task_status_counts(sessions, normalized_run_ids)
+                    )
+                    logger.info(
+                        "WEB queue waiting: run_ids=%s reason=no_eligible_lease statuses=%s "
+                        "next_due_seconds=%s browser_context_started=%s",
+                        normalized_run_ids,
+                        counts,
+                        None if retry_delay is None else round(retry_delay, 1),
+                        bool(getattr(provider, "browser_started", False)),
+                    )
+                    last_queue_wait_log = now
+                if retry_delay is None:
+                    if timing is not None:
+                        timing.finish_cycle("no_eligible_task")
+                    break
+                if stop_event is None:
+                    await timed_web_call("retry_wait", asyncio.sleep(max(0.05, retry_delay)))
+                else:
+                    await timed_web_call(
+                        "retry_wait", _wait_for_stop_or_timeout(stop_event, retry_delay)
+                    )
+                if timing is not None:
+                    timing.finish_cycle("waiting")
+                continue
             if stop_event is not None and stop_event.is_set():
                 if timing is not None:
                     timing.finish_cycle("stop_requested")
                 break
-            retry_delay = await timed_web_call(
-                "retry_delay",
-                _next_retry_delay(sessions, normalized_run_ids, **extra_filter_kwargs),
-            )
-            now = asyncio.get_running_loop().time()
-            if now - last_queue_wait_log >= _QUEUE_WAIT_LOG_INTERVAL_SECONDS:
-                counts = await timed_web_call(
-                    "status_count", _web_task_status_counts(sessions, normalized_run_ids)
+
+            process_kwargs: dict[str, Any] = {"stop_event": stop_event}
+            enqueue_kwargs: dict[str, Any] = {}
+            if min_ip_create_time is not None:
+                process_kwargs["min_ip_create_time"] = min_ip_create_time
+                enqueue_kwargs["min_ip_create_time"] = min_ip_create_time
+
+            try:
+                status, result = await timed_web_call(
+                    "process",
+                    _process_durable_web_lease(sessions, provider, lease, **process_kwargs),
                 )
-                logger.info(
-                    "WEB queue waiting: run_ids=%s reason=no_eligible_lease statuses=%s "
-                    "next_due_seconds=%s browser_context_started=%s",
-                    normalized_run_ids,
-                    counts,
-                    None if retry_delay is None else round(retry_delay, 1),
-                    bool(getattr(provider, "browser_started", False)),
+            except asyncio.CancelledError:
+                raise
+            except Exception as exc:
+                logger.exception(
+                    "WEB fallback worker target failed unexpectedly: task_key=%s target_type=%s target_id=%s tid=%s",
+                    getattr(lease, "task_key", None),
+                    getattr(lease, "target_type", None),
+                    getattr(lease, "target_id", None),
+                    getattr(lease, "tid", None),
                 )
-                last_queue_wait_log = now
-            if retry_delay is None:
-                if timing is not None:
-                    timing.finish_cycle("no_eligible_task")
-                break
-            if stop_event is None:
-                await timed_web_call("retry_wait", asyncio.sleep(max(0.05, retry_delay)))
-            else:
+                result = _status_result("timeout", "web_worker_target_failed")
+                status = "failed_retryable"
                 await timed_web_call(
-                    "retry_wait", _wait_for_stop_or_timeout(stop_event, retry_delay)
-                )
-            if timing is not None:
-                timing.finish_cycle("waiting")
-            continue
-        if stop_event is not None and stop_event.is_set():
-            if timing is not None:
-                timing.finish_cycle("stop_requested")
-            break
-
-        process_kwargs: dict[str, Any] = {"stop_event": stop_event}
-        enqueue_kwargs: dict[str, Any] = {}
-        if min_ip_create_time is not None:
-            process_kwargs["min_ip_create_time"] = min_ip_create_time
-            enqueue_kwargs["min_ip_create_time"] = min_ip_create_time
-
-        try:
-            status, result = await timed_web_call(
-                "process",
-                _process_durable_web_lease(sessions, provider, lease, **process_kwargs),
-            )
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            logger.exception(
-                "WEB fallback worker target failed unexpectedly: task_key=%s target_type=%s target_id=%s tid=%s",
-                getattr(lease, "task_key", None),
-                getattr(lease, "target_type", None),
-                getattr(lease, "target_id", None),
-                getattr(lease, "tid", None),
-            )
-            result = _status_result("timeout", "web_worker_target_failed")
-            status = "failed_retryable"
-            await timed_web_call(
-                "fail",
-                _fail_task(
-                    sessions,
-                    lease.task_key,
-                    lease.lease_token,
-                    status=status,
-                    reason_code="web_worker_target_failed",
-                    field_outcomes=_failure_outcomes(
-                        lease.requested_fields, "timeout", "web_worker_target_failed"
+                    "fail",
+                    _fail_task(
+                        sessions,
+                        lease.task_key,
+                        lease.lease_token,
+                        status=status,
+                        reason_code="web_worker_target_failed",
+                        field_outcomes=_failure_outcomes(
+                            lease.requested_fields, "timeout", "web_worker_target_failed"
+                        ),
+                        diagnostics={"worker_error_type": type(exc).__name__},
                     ),
-                    diagnostics={"worker_error_type": type(exc).__name__},
-                ),
-            )
-        if not getattr(result, "preflight_skipped", False):
-            collected += 1
-        _add_diagnostics(diagnostics, getattr(result, "diagnostics", {}))
-
-        if status == "failed_retryable":
-            retryable_count += 1
-        elif status in {"blocked", "needs_login"}:
-            blocked_count += 1
-            stopped_run_id = lease.run_id
-            stopped_target_type = lease.target_type
-
-        if status in {
-            "completed",
-            "completed_with_absent_fields",
-            "unsupported_by_source",
-            "not_applicable",
-        }:
-            completed += 1
-        elif status == "partially_completed":
-            partial += 1
-            await timed_web_call(
-                "enqueue_remaining", _enqueue_remaining_fields(sessions, lease, **enqueue_kwargs)
-            )
-
-        reason = getattr(result, "reason", None)
-        if status == "failed_retryable" and reason == "transport_reset":
-            stopped_reason = "transport_reset"
-            if timing is not None:
-                timing.finish_cycle(status)
-            break
-        if status == "failed_retryable" and reason in _WEB_WORKER_FAILURE_REASONS:
-            consecutive_worker_failures += 1
-            if consecutive_worker_failures >= _MAX_CONSECUTIVE_WEB_WORKER_FAILURES:
-                logger.error(
-                    "Stopping WEB fallback worker after %d consecutive %s failures (last task_key=%s)",
-                    consecutive_worker_failures,
-                    reason,
-                    lease.task_key,
                 )
-                stopped_reason = "consecutive_web_worker_failures"
+            if not getattr(result, "preflight_skipped", False):
+                collected += 1
+            _add_diagnostics(diagnostics, getattr(result, "diagnostics", {}))
+
+            if status == "failed_retryable":
+                retryable_count += 1
+                skip_state.clear()
+            elif status in {"blocked", "needs_login"}:
+                blocked_count += 1
+                stopped_run_id = lease.run_id
+                stopped_target_type = lease.target_type
+
+            if status in {
+                "completed",
+                "completed_with_absent_fields",
+                "unsupported_by_source",
+                "not_applicable",
+            }:
+                completed += 1
+            elif status == "partially_completed":
+                partial += 1
+                await timed_web_call(
+                    "enqueue_remaining", _enqueue_remaining_fields(sessions, lease, **enqueue_kwargs)
+                )
+                skip_state.clear()
+
+            reason = getattr(result, "reason", None)
+            if status == "failed_retryable" and reason == "transport_reset":
+                stopped_reason = "transport_reset"
                 if timing is not None:
                     timing.finish_cycle(status)
                 break
-            if consecutive_worker_failures >= 2 and _WEB_WORKER_FAILURE_BACKOFF_SECONDS > 0:
-                backoff = min(
-                    _WEB_WORKER_FAILURE_BACKOFF_SECONDS * (consecutive_worker_failures - 1),
-                    10.0,
-                )
-                if stop_event is None:
-                    await timed_web_call("retry_wait", asyncio.sleep(backoff))
-                else:
-                    await timed_web_call(
-                        "retry_wait", _wait_for_stop_or_timeout(stop_event, backoff)
+            if status == "failed_retryable" and reason in _WEB_WORKER_FAILURE_REASONS:
+                consecutive_worker_failures += 1
+                if consecutive_worker_failures >= _MAX_CONSECUTIVE_WEB_WORKER_FAILURES:
+                    logger.error(
+                        "Stopping WEB fallback worker after %d consecutive %s failures (last task_key=%s)",
+                        consecutive_worker_failures,
+                        reason,
+                        lease.task_key,
                     )
-        else:
-            consecutive_worker_failures = 0
-        if status == "blocked" and _is_rate_limited(reason):
-            stopped_reason = "http_429"
-            if timing is not None:
-                timing.finish_cycle(status)
-            break
-        if status in {"blocked", "needs_login"}:
-            if (
-                wait_for_login
-                and _is_manual_gate(result, provider)
-                and lease.task_key not in login_resumed
-                and getattr(provider, "has_manual_login_page", False)
-            ):
-                if not await _confirm_login_or_stop(
-                    provider, stop_event, confirmation=login_confirmation
-                ):
-                    stopped_reason = "manual_login_not_confirmed"
+                    stopped_reason = "consecutive_web_worker_failures"
                     if timing is not None:
                         timing.finish_cycle(status)
                     break
-                await _close_manual_login_page(provider)
-                resumed = await timed_web_call(
-                    "resume",
-                    resume_web_enrichment_tasks(
-                        sessions,
-                        lease.run_id,
-                        statuses=("blocked", "needs_login"),
-                        task_keys=(lease.task_key,),
-                    ),
-                )
-                if resumed:
-                    login_resumed.add(lease.task_key)
-                    if timing is not None:
-                        timing.finish_cycle(status)
-                    continue
-                stopped_reason = "manual_resume_not_applied"
+                if consecutive_worker_failures >= 2 and _WEB_WORKER_FAILURE_BACKOFF_SECONDS > 0:
+                    backoff = min(
+                        _WEB_WORKER_FAILURE_BACKOFF_SECONDS * (consecutive_worker_failures - 1),
+                        10.0,
+                    )
+                    if stop_event is None:
+                        await timed_web_call("retry_wait", asyncio.sleep(backoff))
+                    else:
+                        await timed_web_call(
+                            "retry_wait", _wait_for_stop_or_timeout(stop_event, backoff)
+                        )
+            else:
+                consecutive_worker_failures = 0
+            if status == "blocked" and _is_rate_limited(reason):
+                stopped_reason = "http_429"
                 if timing is not None:
                     timing.finish_cycle(status)
                 break
-            stopped_reason = _safe_reason(reason or status)
+            if status in {"blocked", "needs_login"}:
+                if (
+                    wait_for_login
+                    and _is_manual_gate(result, provider)
+                    and lease.task_key not in login_resumed
+                    and getattr(provider, "has_manual_login_page", False)
+                ):
+                    if not await _confirm_login_or_stop(
+                        provider, stop_event, confirmation=login_confirmation
+                    ):
+                        stopped_reason = "manual_login_not_confirmed"
+                        if timing is not None:
+                            timing.finish_cycle(status)
+                        break
+                    await _close_manual_login_page(provider)
+                    resumed = await timed_web_call(
+                        "resume",
+                        resume_web_enrichment_tasks(
+                            sessions,
+                            lease.run_id,
+                            statuses=("blocked", "needs_login"),
+                            task_keys=(lease.task_key,),
+                        ),
+                    )
+                    if resumed:
+                        skip_state.clear()
+                        login_resumed.add(lease.task_key)
+                        if timing is not None:
+                            timing.finish_cycle(status)
+                        continue
+                    stopped_reason = "manual_resume_not_applied"
+                    if timing is not None:
+                        timing.finish_cycle(status)
+                    break
+                stopped_reason = _safe_reason(reason or status)
+                if timing is not None:
+                    timing.finish_cycle(status)
+                break
             if timing is not None:
                 timing.finish_cycle(status)
-            break
-        if timing is not None:
-            timing.finish_cycle(status)
 
     unresolved = await _count_unresolved_web_tasks(sessions, normalized_run_ids)
     if stopped_reason is None:
@@ -1185,197 +1208,203 @@ async def run_live_web_fallback_worker(
     if lease_seconds > 240:
         lease_kwargs["lease_seconds"] = lease_seconds
     try:
-        while not stop_event.is_set() and not (
-            api_done_event is not None and api_done_event.is_set()
-        ):
-            timing = current_web_worker_timing()
-            if timing is not None:
-                timing.start_cycle()
-            current_run_ids = await _snapshot_run_ids(run_ids)
-            all_run_ids.update(current_run_ids)
-            lease = await timed_web_call(
-                "lease_total",
-                _lease_one_web_task(
-                    sessions,
-                    current_run_ids,
-                    "live-web-fallback",
-                    **lease_kwargs,
-                ),
-            )
-            if lease is None:
+        skip_state = EmptyTierSkipState()
+        with empty_tier_skip_scope(skip_state):
+            while not stop_event.is_set() and not (
+                api_done_event is not None and api_done_event.is_set()
+            ):
+                timing = current_web_worker_timing()
                 if timing is not None:
-                    timing.record_event("lease_empty")
-                if api_done_event is not None and api_done_event.is_set():
-                    if timing is not None:
-                        timing.finish_cycle("no_eligible_task")
-                    break
-                retry_delay = await timed_web_call(
-                    "retry_delay",
-                    _next_retry_delay(sessions, current_run_ids, **extra_filter_kwargs),
-                )
-                now = asyncio.get_running_loop().time()
-                if now - last_queue_wait_log >= _QUEUE_WAIT_LOG_INTERVAL_SECONDS:
-                    counts = await timed_web_call(
-                        "status_count", _web_task_status_counts(sessions, current_run_ids)
-                    )
-                    logger.info(
-                        "WEB queue waiting: run_ids=%s reason=no_eligible_lease statuses=%s "
-                        "next_due_seconds=%s browser_context_started=%s",
-                        current_run_ids,
-                        counts,
-                        None if retry_delay is None else round(retry_delay, 1),
-                        bool(getattr(provider, "browser_started", False)),
-                    )
-                    last_queue_wait_log = now
-                await timed_web_call(
-                    "retry_wait",
-                    _wait_for_stop_or_timeout(stop_event, min(retry_delay or 0.5, 1.0)),
-                )
-                if timing is not None:
-                    timing.finish_cycle("waiting")
-                continue
-            if stop_event.is_set():
-                if timing is not None:
-                    timing.finish_cycle("stop_requested")
-                break
-
-            process_kwargs: dict[str, Any] = {"stop_event": stop_event}
-            enqueue_kwargs: dict[str, Any] = {}
-            if min_ip_create_time is not None:
-                process_kwargs["min_ip_create_time"] = min_ip_create_time
-                enqueue_kwargs["min_ip_create_time"] = min_ip_create_time
-
-            try:
-                status, result = await timed_web_call(
-                    "process",
-                    _process_durable_web_lease(sessions, provider, lease, **process_kwargs),
-                )
-            except asyncio.CancelledError:
-                raise
-            except Exception as exc:
-                logger.exception(
-                    "WEB fallback worker target failed unexpectedly: task_key=%s target_type=%s target_id=%s tid=%s",
-                    getattr(lease, "task_key", None),
-                    getattr(lease, "target_type", None),
-                    getattr(lease, "target_id", None),
-                    getattr(lease, "tid", None),
-                )
-                result = _status_result("timeout", "web_worker_target_failed")
-                status = "failed_retryable"
-                await timed_web_call(
-                    "fail",
-                    _fail_task(
+                    timing.start_cycle()
+                current_run_ids = await _snapshot_run_ids(run_ids)
+                all_run_ids.update(current_run_ids)
+                lease = await timed_web_call(
+                    "lease_total",
+                    _lease_one_web_task(
                         sessions,
-                        lease.task_key,
-                        lease.lease_token,
-                        status=status,
-                        reason_code="web_worker_target_failed",
-                        field_outcomes=_failure_outcomes(
-                            lease.requested_fields, "timeout", "web_worker_target_failed"
-                        ),
-                        diagnostics={"worker_error_type": type(exc).__name__},
+                        current_run_ids,
+                        "live-web-fallback",
+                        **lease_kwargs,
                     ),
                 )
-            if not getattr(result, "preflight_skipped", False):
-                collected += 1
-            _add_diagnostics(diagnostics, getattr(result, "diagnostics", {}))
-            if status == "failed_retryable":
-                retryable_count += 1
-            elif status in {"blocked", "needs_login"}:
-                blocked_count += 1
-                stopped_run_id = lease.run_id
-                stopped_target_type = lease.target_type
-            if status in {
-                "completed",
-                "completed_with_absent_fields",
-                "unsupported_by_source",
-                "not_applicable",
-            }:
-                completed += 1
-            elif status == "partially_completed":
-                partial += 1
-                await timed_web_call(
-                    "enqueue_remaining",
-                    _enqueue_remaining_fields(sessions, lease, **enqueue_kwargs),
-                )
-
-            reason = getattr(result, "reason", None)
-            if status == "failed_retryable" and reason == "transport_reset":
-                stopped_reason = "transport_reset"
-                if timing is not None:
-                    timing.finish_cycle(status)
-                break
-            if status == "failed_retryable" and reason in _WEB_WORKER_FAILURE_REASONS:
-                consecutive_worker_failures += 1
-                if consecutive_worker_failures >= _MAX_CONSECUTIVE_WEB_WORKER_FAILURES:
-                    logger.error(
-                        "Stopping WEB fallback worker after %d consecutive %s failures (last task_key=%s)",
-                        consecutive_worker_failures,
-                        reason,
-                        lease.task_key,
+                if lease is None:
+                    if timing is not None:
+                        timing.record_event("lease_empty")
+                    if api_done_event is not None and api_done_event.is_set():
+                        if timing is not None:
+                            timing.finish_cycle("no_eligible_task")
+                        break
+                    retry_delay = await timed_web_call(
+                        "retry_delay",
+                        _next_retry_delay(sessions, current_run_ids, **extra_filter_kwargs),
                     )
-                    stopped_reason = "consecutive_web_worker_failures"
+                    now = asyncio.get_running_loop().time()
+                    if now - last_queue_wait_log >= _QUEUE_WAIT_LOG_INTERVAL_SECONDS:
+                        counts = await timed_web_call(
+                            "status_count", _web_task_status_counts(sessions, current_run_ids)
+                        )
+                        logger.info(
+                            "WEB queue waiting: run_ids=%s reason=no_eligible_lease statuses=%s "
+                            "next_due_seconds=%s browser_context_started=%s",
+                            current_run_ids,
+                            counts,
+                            None if retry_delay is None else round(retry_delay, 1),
+                            bool(getattr(provider, "browser_started", False)),
+                        )
+                        last_queue_wait_log = now
+                    await timed_web_call(
+                        "retry_wait",
+                        _wait_for_stop_or_timeout(stop_event, min(retry_delay or 0.5, 1.0)),
+                    )
+                    if timing is not None:
+                        timing.finish_cycle("waiting")
+                    continue
+                if stop_event.is_set():
+                    if timing is not None:
+                        timing.finish_cycle("stop_requested")
+                    break
+
+                process_kwargs: dict[str, Any] = {"stop_event": stop_event}
+                enqueue_kwargs: dict[str, Any] = {}
+                if min_ip_create_time is not None:
+                    process_kwargs["min_ip_create_time"] = min_ip_create_time
+                    enqueue_kwargs["min_ip_create_time"] = min_ip_create_time
+
+                try:
+                    status, result = await timed_web_call(
+                        "process",
+                        _process_durable_web_lease(sessions, provider, lease, **process_kwargs),
+                    )
+                except asyncio.CancelledError:
+                    raise
+                except Exception as exc:
+                    logger.exception(
+                        "WEB fallback worker target failed unexpectedly: "
+                        "task_key=%s target_type=%s target_id=%s tid=%s",
+                        getattr(lease, "task_key", None),
+                        getattr(lease, "target_type", None),
+                        getattr(lease, "target_id", None),
+                        getattr(lease, "tid", None),
+                    )
+                    result = _status_result("timeout", "web_worker_target_failed")
+                    status = "failed_retryable"
+                    await timed_web_call(
+                        "fail",
+                        _fail_task(
+                            sessions,
+                            lease.task_key,
+                            lease.lease_token,
+                            status=status,
+                            reason_code="web_worker_target_failed",
+                            field_outcomes=_failure_outcomes(
+                                lease.requested_fields, "timeout", "web_worker_target_failed"
+                            ),
+                            diagnostics={"worker_error_type": type(exc).__name__},
+                        ),
+                    )
+                if not getattr(result, "preflight_skipped", False):
+                    collected += 1
+                _add_diagnostics(diagnostics, getattr(result, "diagnostics", {}))
+                if status == "failed_retryable":
+                    retryable_count += 1
+                    skip_state.clear()
+                elif status in {"blocked", "needs_login"}:
+                    blocked_count += 1
+                    stopped_run_id = lease.run_id
+                    stopped_target_type = lease.target_type
+                if status in {
+                    "completed",
+                    "completed_with_absent_fields",
+                    "unsupported_by_source",
+                    "not_applicable",
+                }:
+                    completed += 1
+                elif status == "partially_completed":
+                    partial += 1
+                    await timed_web_call(
+                        "enqueue_remaining",
+                        _enqueue_remaining_fields(sessions, lease, **enqueue_kwargs),
+                    )
+                    skip_state.clear()
+
+                reason = getattr(result, "reason", None)
+                if status == "failed_retryable" and reason == "transport_reset":
+                    stopped_reason = "transport_reset"
                     if timing is not None:
                         timing.finish_cycle(status)
                     break
-                if consecutive_worker_failures >= 2 and _WEB_WORKER_FAILURE_BACKOFF_SECONDS > 0:
-                    backoff = min(
-                        _WEB_WORKER_FAILURE_BACKOFF_SECONDS * (consecutive_worker_failures - 1),
-                        10.0,
-                    )
-                    await timed_web_call(
-                        "retry_wait", _wait_for_stop_or_timeout(stop_event, backoff)
-                    )
-            else:
-                consecutive_worker_failures = 0
-            if status == "blocked" and _is_rate_limited(reason):
-                stopped_reason = "http_429"
-                if timing is not None:
-                    timing.finish_cycle(status)
-                break
-            if status in {"blocked", "needs_login"}:
-                if (
-                    wait_for_login
-                    and _is_manual_gate(result, provider)
-                    and lease.task_key not in login_resumed
-                    and getattr(provider, "has_manual_login_page", False)
-                ):
-                    if not await _confirm_login_or_stop(
-                        provider, stop_event, confirmation=login_confirmation
-                    ):
-                        stopped_reason = (
-                            "stop_requested_during_login"
-                            if stop_event.is_set()
-                            else "manual_login_not_confirmed"
+                if status == "failed_retryable" and reason in _WEB_WORKER_FAILURE_REASONS:
+                    consecutive_worker_failures += 1
+                    if consecutive_worker_failures >= _MAX_CONSECUTIVE_WEB_WORKER_FAILURES:
+                        logger.error(
+                            "Stopping WEB fallback worker after %d consecutive %s failures (last task_key=%s)",
+                            consecutive_worker_failures,
+                            reason,
+                            lease.task_key,
                         )
+                        stopped_reason = "consecutive_web_worker_failures"
                         if timing is not None:
                             timing.finish_cycle(status)
                         break
-                    await _close_manual_login_page(provider)
-                    resumed = await timed_web_call(
-                        "resume",
-                        resume_web_enrichment_tasks(
-                            sessions,
-                            lease.run_id,
-                            statuses=("blocked", "needs_login"),
-                            task_keys=(lease.task_key,),
-                        ),
-                    )
-                    if resumed:
-                        login_resumed.add(lease.task_key)
-                        if timing is not None:
-                            timing.finish_cycle(status)
-                        continue
-                    stopped_reason = "manual_resume_not_applied"
+                    if consecutive_worker_failures >= 2 and _WEB_WORKER_FAILURE_BACKOFF_SECONDS > 0:
+                        backoff = min(
+                            _WEB_WORKER_FAILURE_BACKOFF_SECONDS * (consecutive_worker_failures - 1),
+                            10.0,
+                        )
+                        await timed_web_call(
+                            "retry_wait", _wait_for_stop_or_timeout(stop_event, backoff)
+                        )
+                else:
+                    consecutive_worker_failures = 0
+                if status == "blocked" and _is_rate_limited(reason):
+                    stopped_reason = "http_429"
                     if timing is not None:
                         timing.finish_cycle(status)
                     break
-                stopped_reason = _safe_reason(reason or status)
+                if status in {"blocked", "needs_login"}:
+                    if (
+                        wait_for_login
+                        and _is_manual_gate(result, provider)
+                        and lease.task_key not in login_resumed
+                        and getattr(provider, "has_manual_login_page", False)
+                    ):
+                        if not await _confirm_login_or_stop(
+                            provider, stop_event, confirmation=login_confirmation
+                        ):
+                            stopped_reason = (
+                                "stop_requested_during_login"
+                                if stop_event.is_set()
+                                else "manual_login_not_confirmed"
+                            )
+                            if timing is not None:
+                                timing.finish_cycle(status)
+                            break
+                        await _close_manual_login_page(provider)
+                        resumed = await timed_web_call(
+                            "resume",
+                            resume_web_enrichment_tasks(
+                                sessions,
+                                lease.run_id,
+                                statuses=("blocked", "needs_login"),
+                                task_keys=(lease.task_key,),
+                            ),
+                        )
+                        if resumed:
+                            skip_state.clear()
+                            login_resumed.add(lease.task_key)
+                            if timing is not None:
+                                timing.finish_cycle(status)
+                            continue
+                        stopped_reason = "manual_resume_not_applied"
+                        if timing is not None:
+                            timing.finish_cycle(status)
+                        break
+                    stopped_reason = _safe_reason(reason or status)
+                    if timing is not None:
+                        timing.finish_cycle(status)
+                    break
                 if timing is not None:
                     timing.finish_cycle(status)
-                break
-            if timing is not None:
-                timing.finish_cycle(status)
 
         if (
             api_done_event is not None
